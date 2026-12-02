@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plataforma FCMI</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de trabajo institucional, sobria y clara.
+   IDEA: el espacio de trabajo del departamento con la piel del SNAICC.
+   PICTURE: la propia herramienta (tarjetas de proyecto, calendario, tablero de actividades).
+   COLOUR and TYPE: tema SNAICC entregado por el usuario (Roboto / Roboto Slab, azules MMA).
+   LAYOUT: encabezado con logotipos, barra oscura, contenido a 1240 px, pie oscuro. */
+
+/* ===================== Base (equivalente a app.css) ===================== */
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;line-height:1.5;overflow-x:clip}
+a{color:var(--azul)}
+.contenedor{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
+main.contenedor{padding-top:8px;padding-bottom:24px;min-height:60vh}
+h2{font-size:1.35rem;margin:0}
+h3{font-size:1.05rem;margin:0 0 6px}
+p{margin:0 0 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;background:var(--azul);color:#fff;border:1px solid var(--azul);font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--azul-medio);border-color:var(--azul-medio)}
+.btn.sec{background:#fff;color:var(--azul)}
+.btn.peligro{background:#fff}
+.btn.peq{min-height:36px;padding:0 12px;font-size:14px}
+.btn.link{background:none;border:0;color:var(--azul);padding:0 6px;min-height:36px;font-weight:500;text-decoration:underline}
+.tarjeta{background:#fff;padding:20px}
+.tabla{width:100%;border-collapse:collapse;font-size:15px}
+.tabla th{text-align:left;padding:10px 12px;font-weight:500;white-space:nowrap}
+.tabla td{padding:10px 12px;border-bottom:1px solid var(--borde);vertical-align:top}
+.tabla .num{text-align:right;font-variant-numeric:tabular-nums}
+.etq{display:inline-block;line-height:1.4;white-space:nowrap}
+.rol{display:inline-block;padding:2px 10px;border-radius:24px;font-size:13px;font-weight:700;white-space:nowrap}
+.chip{min-height:40px;padding:0 14px;border:1px solid #d1d5db;background:#fff;color:var(--texto);font:500 14px var(--fuente);cursor:pointer}
+.chip.sel{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.pestanas{display:flex;gap:4px;border-bottom:1px solid var(--borde);overflow-x:auto;margin:20px 0}
+.pestanas button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;font:500 15px var(--fuente);color:var(--texto-2);cursor:pointer;min-height:48px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
+.kpi{background:#fff;border:1px solid #e7eaee;border-radius:12px;padding:14px 16px}
+.kpi .et{font-size:13px;color:var(--texto-3)}
+.kpi .valor{font-size:clamp(20px,2.4vw,26px);line-height:1.2;white-space:nowrap}
+.kpi .sub{font-size:13px;color:var(--texto-3)}
+.msg{padding:12px 16px;border-radius:8px;margin:12px 0}
+.barra-fila{height:8px;background:#E6EEF7;border-radius:4px;overflow:hidden}
+.barra-fila .relleno{height:100%;border-radius:4px}
+.insignia{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;font-size:12px;font-weight:700;margin-left:6px;line-height:20px;text-align:center}
+.usuario-chip{font-size:14px;white-space:nowrap}
+.migas a{color:#64748b}
+
+/* Logotipo MMA en texto */
+.logotype--mma{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--azul-oscuro)}
+.logotype--mma .bandera{display:flex;width:64px;height:8px}
+.logotype--mma .bandera i{flex:1;background:var(--azul)}.logotype--mma .bandera i+i{flex:1.6;background:var(--rojo)}
+.logotype--mma b{font-size:15px;line-height:1.15;font-weight:700}
+.logotype--mma small{font-size:12px;color:var(--texto-3)}
+
+/* Disposición */
+.cabecera{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:8px}
+.cabecera .acciones{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:16px}
+.rejilla{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
+.col{display:grid;gap:24px}
+.sec-tit{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.pcard{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;transition:transform .2s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard h3{margin:0;color:var(--azul-oscuro);font-size:1.05rem}
+.pcard .meta{font-size:13px;color:var(--texto-3)}
+.fila{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--texto-2)}
+.vacio{padding:20px;border:1px dashed #cbd5e1;border-radius:12px;color:var(--texto-3);text-align:center}
+.lista{list-style:none;margin:0;padding:0}
+.lista li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--borde)}
+.lista li:last-child{border-bottom:0}
+.lista .cuerpo{flex:1}
+.lista .sub{font-size:13px;color:var(--texto-3)}
+.hora{font-weight:700;color:var(--azul-oscuro);min-width:64px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.check{width:22px;height:22px;margin-top:2px;accent-color:var(--azul);flex:none}
+.hecha{text-decoration:line-through;color:var(--texto-3)}
+.estado{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-bottom:16px}
+.estado>span{font-size:14px;color:var(--texto-3)}
+.enlaces a{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--borde);text-decoration:none;font-weight:500}
+.enlaces a:last-child{border-bottom:0}
+.enlaces small{color:var(--texto-3);font-weight:400}
+.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:15px}
+.persona{display:flex;gap:10px;align-items:center}
+.ficha{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr);gap:8px 16px;margin:0}
+.ficha dt{color:var(--texto-3);font-size:14px}.ficha dd{margin:0}
+.kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.kanban .colk{background:var(--mar);border-radius:12px;padding:12px;display:grid;gap:10px;align-content:start;min-height:120px}
+.kanban .colk>h3{display:flex;justify-content:space-between;margin:4px 4px 2px;font-size:15px}
+.acard{background:#fff;border:1px solid #e7eaee;border-radius:10px;padding:12px;display:grid;gap:6px}
+.acard b{color:var(--azul-oscuro)}
+.acard .pie-a{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center}
+.scroll{overflow-x:auto}
+.contacto{display:grid;gap:8px;align-content:start}
+.contacto>.etq{justify-self:start}
+.contacto .datos{font-size:14px;display:grid;gap:2px}
+.contacto .datos a{word-break:break-all}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}
+.filtros input,.filtros select{height:44px;padding:0 12px;font-size:16px;background:#fff}
+.filtros input{flex:1 1 260px}
+.demo{background:var(--azul-claro);border-bottom:1px solid #bbdefb;font-size:14px}
+.demo .contenedor{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:8px;padding-bottom:8px}
+.demo select{height:36px;font-size:14px;padding:0 8px}
+
+/* Calendario */
+.cal-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cal-nav h2{min-width:190px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--borde);border-top:1px solid var(--borde);background:#fff;border-radius:8px;overflow:hidden}
+.cal .cab{padding:8px;font-size:13px;font-weight:700;color:#fff;background:#4282E0;border-right:1px solid #CCCCCC}
+.cal .dia{min-height:108px;border-right:1px solid var(--borde);border-bottom:1px solid var(--borde);padding:4px;display:flex;flex-direction:column;gap:3px;cursor:pointer;background:#fff;text-align:left;font:inherit}
+.cal .dia.fuera{background:#F8FAFC;color:#94a3b8}
+.cal .dia.hoy .n{background:var(--azul);color:#fff;border-radius:50%}
+.cal .n{width:26px;height:26px;display:grid;place-items:center;font-size:13px;font-weight:500}
+.cal .ev{font-size:12px;line-height:1.3;padding:2px 5px;border-radius:4px;background:var(--azul-claro);border-left:3px solid var(--azul);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--texto)}
+.cal .ev.vac{background:#FBE9E7;border-left-color:#BF360C}
+.cal .ev.hito{background:#F1F5F9;border-left-color:#64748b}
+.cal .puntos{display:none;gap:3px;flex-wrap:wrap}
+.cal .puntos i{width:7px;height:7px;border-radius:50%;background:var(--azul)}
+.mini{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center;font-size:13px}
+.mini b{font-size:11px;color:var(--texto-3);font-weight:500;padding:4px 0}
+.mini button{border:0;background:none;height:34px;border-radius:50%;font:inherit;cursor:pointer;position:relative;color:var(--texto)}
+.mini button.fuera{color:#cbd5e1}
+.mini button.hoy{background:var(--azul);color:#fff;font-weight:700}
+.mini button.con::after{content:'';position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--rojo)}
+
+/* Modal y formularios */
+.velo{position:fixed;inset:0;background:rgba(9,32,57,.55);display:grid;place-items:center;z-index:2000;padding:12px}
+.modal{background:#fff;width:min(680px,100%);max-height:92vh;overflow:auto;border-radius:12px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal h2{margin-bottom:16px;color:var(--azul-oscuro)}
+.campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.campo{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--texto-2)}
+.campo.full{grid-column:1/-1}
+.campo input,.campo select,.campo textarea{width:100%;font:16px var(--fuente);color:var(--texto);background:#fff}
+.campo input,.campo select{height:44px;padding:0 12px}
+.campo textarea{min-height:90px;padding:10px 12px;resize:vertical}
+.campo small{font-weight:400;color:var(--texto-3)}
+.marcas{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 12px;max-height:200px;overflow:auto;border:1px solid #d1d5db;border-radius:8px;padding:8px 12px}
+.marcas label{display:flex;gap:8px;align-items:center;font-weight:400;min-height:36px}
+.marcas input{width:18px;height:18px;accent-color:var(--azul)}
+.modal .botones{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:20px}
+.modal .botones .izq{margin-right:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:3000;background:var(--azul-oscuro);color:#fff;padding:12px 18px;border-radius:8px;box-shadow:var(--sombra);max-width:90vw}
+.toast.error{background:#BE0A1F}
+.aviso{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--borde)}
+.aviso:last-child{border-bottom:0}
+.aviso .meta{font-size:13px;color:var(--texto-3);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.aviso .texto{grid-column:2;white-space:pre-wrap;overflow-wrap:anywhere}
+.aviso .acc{grid-column:2;display:flex;gap:4px;flex-wrap:wrap}
+.aviso.fijado{background:linear-gradient(90deg,#E3F2FD,transparent 70%);margin:0 -12px;padding:14px 12px;border-radius:8px}
+.mencion{color:var(--azul);font-weight:700}
+.mencion-caja{position:relative}
+.mencion-caja textarea{width:100%;font:16px/1.5 var(--fuente);color:var(--texto);padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;background:#fff}
+.lista li{flex-wrap:wrap}
+.horario{display:grid;gap:8px}.hfila{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:center}
+.hopc{display:inline-flex;align-items:center;gap:6px}.hopc input{width:16px;height:16px;accent-color:var(--azul)}
+.hopc:has(input:checked){background:var(--azul);border-color:var(--azul);color:#fff}
+@media(max-width:600px){.hfila{grid-template-columns:minmax(0,1fr)}}.lista .cuerpo{flex:1 1 180px}
+.mencion-lista{position:absolute;left:0;right:0;top:100%;z-index:10;background:#fff;border:1px solid #d1d5db;border-radius:8px;box-shadow:var(--sombra);max-height:220px;overflow:auto}
+.mencion-lista button{display:flex;gap:8px;align-items:center;width:100%;border:0;background:#fff;padding:8px 12px;font:15px var(--fuente);text-align:left;cursor:pointer;min-height:40px}
+.mencion-lista button:hover,.mencion-lista button.act{background:var(--azul-claro)}
+.hilo{display:grid;gap:12px;margin:12px 0}
+.coment{background:var(--mar);border-radius:10px;padding:10px 12px}
+.coment .meta{font-size:13px;color:var(--texto-3);margin-bottom:4px}
+.coment .texto{white-space:pre-wrap;overflow-wrap:anywhere}
+.campana{position:relative;display:grid;place-items:center;background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;width:40px;height:36px;padding:0;cursor:pointer}
+.campana svg{width:20px;height:20px}
+.campana .insignia{position:absolute;top:-6px;right:-8px;margin:0}
+.notif{display:block;width:100%;text-align:left;border:0;background:#fff;padding:12px;border-bottom:1px solid var(--borde);cursor:pointer;font:inherit;color:inherit}
+.notif.nueva{background:var(--azul-claro)}
+.notif small{color:var(--texto-3)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media(max-width:900px){.rejilla{grid-template-columns:minmax(0,1fr)}.kanban{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+  .campos{grid-template-columns:minmax(0,1fr)}
+  .ficha{grid-template-columns:minmax(0,1fr)}.ficha dt{margin-top:8px}
+  .cal .dia{min-height:54px}.cal .ev{display:none}.cal .puntos{display:flex}
+  .cal .cab{padding:6px 2px;text-align:center;font-size:11px}
+  .container-nav .usuario-chip b{display:none}
+  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--borde)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--texto-3)}
+  .stack td:empty{display:none}.stack .num{text-align:start}
+}
+
+/* ==========================================================================
+   Tema SNAICC (cambioclimatico.mma.gob.cl) — entregado por el usuario
+   ========================================================================== */
+:root {
+  --azul: #0051A8; --azul-oscuro: #092039; --azul-medio: #003B8D; --azul-claro: #E3F2FD;
+  --rojo: #EC313A; --verde: #43A047; --amarillo: #FFBE5C; --texto: #373737; --texto-2: #4D4D4D;
+  --texto-3: #666666; --borde: #E2E8F0; --fondo: #FFFFFF; --sombra: 0px 4px 10px rgba(0, 28, 65, 0.1);
+  --radio: 8px; --fuente: 'Roboto', sans-serif; --fuente-titulo: 'Roboto Slab', serif;
+  --mar: #EEF4F9; --primary-500: #0F69C4; --primary-300: #649CFD; --info-500: #2196F3; --dark-600: #000824;
+}
+body { font-family: var(--fuente); color: var(--texto); background: var(--fondo); font-size: 16px; }
+h1, h2, h3 { font-family: var(--fuente); letter-spacing: 0; }
+h2 { color: var(--primary-500); font-weight: 500; }
+h3 { color: var(--texto); font-weight: 700; }
+main h1 { font-family: var(--fuente-titulo); font-size: 36px; font-weight: 700; line-height: 120%; color: var(--texto); border-left: 4px solid var(--info-500); padding-left: 16px; margin: 16px 0; }
+@media (max-width: 640px) { main h1 { font-size: 1.5rem; border-left-width: 3px; padding-left: 12px; } }
+.franja { display: none; }
+.encabezado { background: #fff; border-bottom: 0; }
+.navbar__logotypes { display: flex; justify-content: space-between; align-items: center; height: 122px; }
+.navbar__logotypes .logotype--mma { width: 130px; height: auto; display: flex; }
+.logotype--subsistema { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: max-content; text-decoration: none; }
+.logotype--subsistema b { font-size: 48px; line-height: .9; letter-spacing: -.02em; color: var(--azul-oscuro); font-weight: 700; }
+.logotype--subsistema span { width: 0; min-width: 100%; text-align: center; font-size: 10px; line-height: 1.25; color: var(--texto-3); }
+@media (max-width: 431px) {
+  .navbar__logotypes { height: auto; min-height: 72px; padding: 10px 0; }
+  .navbar__logotypes .logotype--mma { width: 90px; }
+  .logotype--subsistema b { font-size: 34px; }
+}
+.container-nav { position: sticky; top: 0; z-index: 1020; background: var(--azul-oscuro); box-shadow: 2px 4px 20px -4px rgba(0, 0, 0, .1); }
+.container-nav__inner { display: flex; align-items: stretch; min-height: 48px; gap: 0; flex-wrap: wrap; }
+.nav { display: flex; flex-wrap: wrap; gap: 0; }
+.nav a { display: flex; align-items: center; height: 48px; padding: 12px 10px; color: #E6E6E6; font-size: .95rem; font-weight: 500; letter-spacing: .01em; text-decoration: none; border-bottom: 0; position: relative; white-space: nowrap; transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.nav a:hover, .nav a:focus { color: #fff; background: var(--dark-600); }
+.nav a.activo { color: #fff; background: rgba(255, 255, 255, .06); font-weight: 500; }
+.nav a.activo::before { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; background: var(--primary-300); border-radius: 2px 2px 0 0; }
+.nav a:focus-visible { outline: 2px solid var(--amarillo); outline-offset: -2px; }
+.insignia { background: var(--rojo); color: #fff; }
+.container-nav .derecha { margin-left: auto; display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.container-nav .usuario-chip { color: #E6E6E6; }
+.container-nav .usuario-chip b { color: #fff; display: inline; margin-right: 6px; }
+.container-nav .rol { background: rgba(255, 255, 255, .12); color: #fff; }
+.container-nav .btn, .container-nav .btn.sec { background: transparent; border: 1px solid #fff; color: #fff; }
+.container-nav .btn:hover, .container-nav .btn.sec:hover { background: rgba(255, 255, 255, .15); }
+.btn { border-radius: 0; font-weight: 700; font-family: var(--fuente); }
+.btn.sec:hover { background: rgba(0, 81, 168, 0.08); border-color: var(--azul-medio); color: var(--azul-medio); }
+.btn.exito { background: var(--verde); border-color: var(--verde); }
+.btn.exito:hover { background: #388E3C; border-color: #388E3C; }
+.btn.peligro { color: #D32F2F; border-color: #D32F2F; }
+.btn.acento { background: var(--azul); border-color: var(--azul); color: #fff; }
+.btn.acento:hover { background: var(--azul-medio); border-color: var(--azul-medio); }
+.btn:disabled { background: #E6E6E6; border-color: #E6E6E6; color: #666; opacity: 1; }
+input:focus, select:focus, textarea:focus, .btn:focus-visible, a:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+.tarjeta { border: 1px solid #e7eaee; border-radius: 12px; box-shadow: 0px 8px 24px rgba(27, 46, 94, 0.08); }
+input[type=text], input[type=password], input[type=number], input[type=date], input[type=email], input[type=time], input[type=url], input[type=search], input[type=tel], select, textarea { border: 1px solid #d1d5db; border-radius: 8px; }
+.tabla th { background: #4282E0; color: #fff; border-bottom: 1px solid #CCCCCC; height: 44px; }
+.tabla td { color: var(--texto); }
+.tabla tr:hover td { background: rgba(0, 86, 178, 0.025); }
+.migas { font-size: .875rem; letter-spacing: 0; text-transform: none; font-weight: 400; color: #64748b; padding-top: 4px; }
+.etq { border-radius: 24px; font-weight: 700; font-size: 13px; padding: 3px 10px; }
+.etq.azul { background: #E3F2FD; color: #1565C0; }
+.etq.verde { background: #E8F5E9; color: #1B5E20; }
+.etq.amarillo { background: #FBE9E7; color: #BF360C; }
+.etq.rojo { background: #FFEBEF; color: #BE0A1F; }
+.etq.gris { background: #E6E6E6; color: #373737; }
+.rol { background: #E3F2FD; color: #1565C0; }
+.pestanas button.activo { color: var(--azul); border-bottom-color: var(--azul); }
+.kpi .valor, .ind-card .valor { font-family: var(--fuente); font-weight: 900; color: var(--primary-500); }
+.barra-fila .relleno { background: var(--primary-500); }
+.msg.info { background: #fff; color: var(--texto); border: 2px solid var(--info-500); }
+.msg.ok { background: #fff; color: var(--texto); border: 2px solid #4CAF50; }
+.msg.error { background: #fff; color: var(--texto); border: 2px solid #FB3B3B; }
+.chip { border-radius: 24px; }
+.chip.sel { background: var(--azul); border-color: var(--azul); }
+.pie { background: var(--azul-oscuro); color: #fff; margin-top: 60px; padding: 28px 0; font-size: 14px; }
+.pie a { color: #fff; }
+.tabla td.num { white-space: nowrap; }
+</style>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="demo"></div>
+<header class="encabezado">
+  <div class="contenedor navbar__logotypes">
+    <a class="logotype--mma" href="#inicio" aria-label="Ministerio del Medio Ambiente">
+      <span class="bandera"><i></i><i></i></span>
+      <b>Ministerio del Medio Ambiente</b>
+      <small>Gobierno de Chile</small>
+    </a>
+    <a class="logotype--subsistema" href="#inicio"><b>FCMI</b><span>Finanzas Climáticas y Medios de Implementación</span></a>
+  </div>
+</header>
+<nav class="container-nav" aria-label="Principal">
+  <div class="contenedor container-nav__inner">
+    <div class="nav" id="nav">
+      <a href="#inicio" data-v="inicio">Inicio</a>
+      <a href="#proyectos" data-v="proyectos">Proyectos</a>
+      <a href="#calendario" data-v="calendario">Calendario</a>
+      <a href="#directorio" data-v="directorio">Directorio</a>
+      <a href="#equipo" data-v="equipo">Equipo</a>
+      <a href="#perfil" data-v="perfil">Mi perfil</a>
+    </div>
+    <div class="derecha" id="usuario"></div>
+  </div>
+</nav>
+<main class="contenedor" id="main"><p style="padding:40px 0">Cargando la plataforma…</p></main>
+<footer class="pie">
+  <div class="contenedor">
+    <p><b>Departamento de Finanzas Climáticas y Medios de Implementación</b><br>División de Cambio Climático · Ministerio del Medio Ambiente</p>
+    <p><a href="https://intranet.mma.gob.cl">Intranet MMA</a> · <a href="https://cambioclimatico.mma.gob.cl">SNAICC</a> · <a href="https://ceropapel.mma.gob.cl/login/index.php">Cero Papel</a></p>
+  </div>
+</footer>
+<div id="capa"></div>
+
+<script>
+{
+/* ======================= utilidades ======================= */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl = u => /^https:\/\/[^\s]+$/i.test(String(u || ''));
+const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const isoLocal = d => d.toLocaleDateString('sv-SE');
+const hoy = () => isoLocal(new Date());
+const rel = n => { const d = new Date(); d.setDate(d.getDate() + n); return isoLocal(d); };
+const aFecha = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const fCorta = s => s ? aFecha(s).toLocaleDateString('es-CL', {day:'numeric', month:'short', year:'numeric'}) : '—';
+const fDia = s => s ? aFecha(s).toLocaleDateString('es-CL', {weekday:'short', day:'numeric', month:'short'}) : '';
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const fLarga = s => cap(aFecha(s).toLocaleDateString('es-CL', {weekday:'long', day:'numeric', month:'long', year:'numeric'}));
+const dinero = (n, m = 'CLP') => { try { return new Intl.NumberFormat('es-CL', {style:'currency', currency:m, maximumFractionDigits:0}).format(+n || 0); } catch { return (+n || 0).toLocaleString('es-CL') + ' ' + m; } };
+const pct = (a, b) => b > 0 ? Math.min(100, Math.round(a / b * 100)) : 0;
+const sumarMeses = (s, n) => { if (!s) return ''; const d = aFecha(s); d.setMonth(d.getMonth() + (+n || 0)); d.setDate(d.getDate() - 1); return isoLocal(d); };
+const diasEntre = (a, b) => Math.round((aFecha(b) - aFecha(a)) / 864e5);
+const iniciales = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase();
+const PALETA = ['#0F69C4', '#43A047', '#EC313A', '#003B8D', '#F59E0B', '#2196F3', '#7E57C2', '#092039'];
+const colorDe = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETA[h % PALETA.length]; };
+const enc = encodeURIComponent;
+
+const ROLES = {admin:'Administrador/a', jefatura:'Jefatura', coordinador:'Coordinador/a de proyecto', consultor:'Consultor/a (externo)', funcionario:'Funcionario/a (MMA)'};
+const EST_PROY = ['Formulación', 'En ejecución', 'Cierre', 'Finalizado', 'Suspendido'];
+const EST_ACT = {planificada:'Planificada', ejecucion:'En ejecución', completada:'Completada'};
+const SISTEMAS = ['SharePoint / OneDrive MMA', 'Teams MMA', 'Teams FAO', 'Google Drive', 'Cero Papel', 'Otro'];
+const MODALIDADES = ['Teams MMA', 'Teams FAO', 'Google Meet', 'Zoom', 'Presencial', 'Mixta'];
+const ENLACES_FIJOS = [
+  {nombre:'Intranet MMA', url:'https://intranet.mma.gob.cl', nota:'intranet.mma.gob.cl'},
+  {nombre:'SNAICC', url:'https://cambioclimatico.mma.gob.cl', nota:'cambioclimatico.mma.gob.cl'},
+  {nombre:'Cero Papel', url:'https://ceropapel.mma.gob.cl/login/index.php', nota:'ceropapel.mma.gob.cl'}
+];
+
+/* ======================= estado ======================= */
+const COLS = ['miembros', 'proyectos', 'actividades', 'tareas', 'eventos', 'contactos', 'carpetas', 'partidas', 'archivos', 'config', 'avisos', 'comentarios'];
+let NOTIFS = [];
+const S = Object.fromEntries(COLS.map(c => [c, {}]));
+let ME = null;
+const SOLO_LECTURA = false;
+let LISTO = false, AVISO_RED = '', PANTALLA = 'cargando', MI_UID = null, SIN_PERFIL = false, MENSAJE_ACCESO = '';
+let tabProy = 'resumen', calMes = (() => { const d = new Date(); return {y:d.getFullYear(), m:d.getMonth()}; })();
+let calFiltro = 'todas', dirTexto = '', dirInst = '', dirProy = '', proyFiltro = '', tareasFiltro = 'pendientes';
+
+const lista = c => Object.entries(S[c]).map(([id, d]) => ({id, ...d}));
+const yo = () => S.miembros[ME];
+const rol = () => yo()?.rol || '';
+const esGestor = () => ['admin', 'jefatura'].includes(rol());
+const esAdmin = () => rol() === 'admin';
+const nombre = id => S.miembros[id]?.nombre || 'Sin asignar';
+const involucrado = (p, u) => !!p && (p.coordinador === u || (p.subrogantes || []).includes(u) || (p.miembros || []).includes(u));
+const puedeEditarProy = p => !SOLO_LECTURA && (esGestor() || p.coordinador === ME || (p.subrogantes || []).includes(ME));
+const esParticipante = p => !SOLO_LECTURA && (puedeEditarProy(p) || (p.miembros || []).includes(ME));
+const puedeVer = p => { if (!p) return false; if (esGestor() || involucrado(p, ME)) return true; const pa = S.proyectos[p.padre]; return !!pa && (pa.coordinador === ME || (pa.subrogantes || []).includes(ME)); };
+const proyectosDe = u => lista('proyectos').filter(p => involucrado(p, u));
+const visibles = () => lista('proyectos').filter(puedeVer);
+const enVacaciones = m => !!m && !!m.vacDesde && m.vacDesde <= hoy() && hoy() <= (m.vacHasta || m.vacDesde);
+const DIAS_HAB = [['lu', 'Lunes', 'L'], ['ma', 'Martes', 'M'], ['mi', 'Miércoles', 'M'], ['ju', 'Jueves', 'J'], ['vi', 'Viernes', 'V']];
+const OPC_DIA = [['ministerio', 'En el ministerio'], ['online', 'Online'], ['libre', 'No trabaja']];
+const claveDia = (iso = hoy()) => ['', 'lu', 'ma', 'mi', 'ju', 'vi', ''][aFecha(iso).getDay()];
+const tieneHorario = m => !!m?.horario && DIAS_HAB.every(([k]) => m.horario[k]);
+const segunHorario = (m, iso = hoy()) => { const k = claveDia(iso); return k ? (m?.horario?.[k] || '') : 'finde'; };
+// Prioridad: vacaciones > cambio solo por hoy > horario semanal
+const estadoHoy = m => enVacaciones(m) ? 'vacaciones' : (m?.modalidadFecha === hoy() && m.modalidad ? m.modalidad : segunHorario(m));
+const ESTADOS = {vacaciones:['amarillo', 'De vacaciones'], ministerio:['verde', 'En el ministerio'], online:['azul', 'Online'], libre:['gris', 'No trabaja hoy'], finde:['gris', 'Fin de semana'], '':['gris', 'Sin horario']};
+const COLOR_DIA = {ministerio: ['#C8E6C9', '#1B5E20'], online: ['#BBDEFB', '#0D47A1'], libre: ['#E6E6E6', '#9E9E9E']};
+const semanaMini = m => `<span style="display:inline-flex;gap:3px" aria-label="Horario semanal">${DIAS_HAB.map(([k, n, l]) => { const v = m?.horario?.[k] || '', [bg, fg] = COLOR_DIA[v] || ['#fff', '#cbd5e1'];
+  return `<span title="${n}: ${esc((OPC_DIA.find(o => o[0] === v) || ['', 'sin indicar'])[1])}" style="width:24px;height:24px;display:inline-grid;place-items:center;border-radius:6px;font-size:12px;font-weight:700;background:${bg};color:${fg};border:1px solid ${v ? bg : '#cbd5e1'}${v ? '' : ';border-style:dashed'}">${l}</span>`; }).join('')}</span>`;
+const campoHorario = h => `<div class="campo full"><span>Horario semanal *</span><div class="horario">${DIAS_HAB.map(([k, n]) => `<div class="hfila"><b>${n}</b><div class="chips">${OPC_DIA.map(([v, t]) =>
+  `<label class="chip hopc"><input type="radio" name="h_${k}" value="${v}" ${h?.[k] === v ? 'checked' : ''} required>${t}</label>`).join('')}</div></div>`).join('')}</div>
+  <small>Marca cómo trabajas normalmente cada día. Si un día cambia, lo ajustas «solo por hoy» desde Inicio.</small></div>`;
+const leerHorario = f => Object.fromEntries(DIAS_HAB.map(([k]) => [k, f.get('h_' + k) || '']));
+function fHorario(obligatorio) {
+  const m = yo();
+  abrirModal(obligatorio ? 'Antes de empezar: tu horario semanal' : 'Mi horario semanal', `
+    ${obligatorio ? '<p class="msg info" style="margin-top:0">Indica cómo trabajas cada día. Así el equipo sabe quién está en el ministerio, quién online y quién no trabaja ese día.</p>' : ''}
+    <div class="campos">${campoHorario(m.horario)}</div>`, {
+    fija: obligatorio, boton: 'Guardar horario',
+    enviar: async f => {
+      const h = leerHorario(f); if (DIAS_HAB.some(([k]) => !h[k])) return toast('Elige una opción para cada día.', true);
+      if (await guardar('miembros', ME, {horario: h})) { cerrarModal(); toast('Horario guardado.'); }
+    }
+  });
+}
+const etqEstado = m => { const [c, t] = ESTADOS[estadoHoy(m)] || ESTADOS['']; return `<span class="etq ${c}">${t}</span>`; };
+const rolProyecto = (p, u) => p.coordinador === u ? 'Coordinación' : (p.subrogantes || []).includes(u) ? 'Subrogante' : (p.miembros || []).includes(u) ? (S.miembros[u]?.rol === 'consultor' ? 'Consultor/a' : 'Participante') : 'Supervisión';
+const avatar = (n, sem) => `<span class="avatar" style="background:${colorDe(sem || n)}">${esc(iniciales(n))}</span>`;
+
+function resumenProy(p) {
+  const acts = lista('actividades').filter(a => a.proyecto === p.id);
+  const parts = lista('partidas').filter(x => x.proyecto === p.id);
+  const ejec = parts.reduce((s, x) => s + (+x.ejecutado || 0), 0);
+  const asig = parts.reduce((s, x) => s + (+x.asignado || 0), 0);
+  const tareas = lista('tareas').filter(t => t.proyecto === p.id);
+  return {
+    acts, enEjec: acts.filter(a => a.estado === 'ejecucion').length,
+    comp: acts.filter(a => a.estado === 'completada').length,
+    avance: pct(acts.filter(a => a.estado === 'completada').length, acts.length),
+    ejec, asig, pctEjec: pct(ejec, +p.monto || asig),
+    pendientes: tareas.filter(t => !t.hecha).length, tareas, parts,
+    fin: p.fin || sumarMeses(p.inicio, p.duracion)
+  };
+}
+
+/* ======================= escritura ======================= */
+const CFG = window.FCMI_CONFIG || {};
+const CONFIGURADA = /^https?:\/\//.test(CFG.supabaseUrl || '') && !!CFG.supabaseKey && !/PEGA|XXXX/.test(CFG.supabaseUrl + CFG.supabaseKey);
+let enRecuperacion = /type=recovery/.test(location.hash);
+const sb = CONFIGURADA && window.supabase ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {auth: {flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}}) : null;
+const URL_APP = () => (/^https?:\/\//.test(CFG.urlPublica || '') ? CFG.urlPublica : location.origin + location.pathname).replace(/#.*$/, '');
+function textoError(e) {
+  const m = String(e?.message || e || '');
+  if (/row-level security|permission denied/i.test(m)) return 'No tienes permiso para hacer esto.';
+  if (/miembros_rol_unico/.test(m)) return 'Ya existe un/a administrador/a o una jefatura. Cambia primero ese perfil.';
+  if (/miembros_email_key/.test(m)) return 'Ya existe una persona con ese correo.';
+  if (/Failed to fetch|NetworkError|network/i.test(m)) return 'No hay conexión con la plataforma. Revisa tu internet.';
+  if (/JWT|session|token/i.test(m)) return 'Tu sesión expiró. Vuelve a entrar.';
+  return m || 'No se pudo completar la acción.';
+}
+const META = ['id', 'creadoPor', 'creado', 'actualizado', 'actualizadoPor'];
+const CAMPOS_FILA_MIEMBRO = ['id', 'email', 'rol', 'activo', 'pendiente'];
+async function todas(tabla, columnas, orden) {
+  const out = [];
+  for (let desde = 0; ; desde += 1000) {
+    let q = sb.from(tabla).select(columnas).range(desde, desde + 999);
+    if (orden) q = q.order(orden, {ascending: false});
+    const {data, error} = await q; if (error) throw error;
+    out.push(...data); if (data.length < 1000) break;
+  }
+  return out;
+}
+let recargando = null, otraVez = false;
+async function recargar() {
+  if (!sb || !MI_UID) return;
+  if (recargando) { otraVez = true; return recargando; }
+  recargando = (async () => {
+    try {
+      const [docs, miembros, notifs] = await Promise.all([
+        todas('docs', 'col,id,proyecto,datos,creado_por,creado,actualizado'),
+        todas('miembros', 'id,user_id,email,rol,activo,datos'),
+        sb.from('notificaciones').select('id,tipo,titulo,cuerpo,enlace,leida,creado,de').order('creado', {ascending: false}).limit(40).then(r => { if (r.error) throw r.error; return r.data; })
+      ]);
+      const nuevo = Object.fromEntries(COLS.map(c => [c, {}]));
+      for (const r of docs) if (nuevo[r.col]) nuevo[r.col][r.id] = {...r.datos, proyecto: r.proyecto || r.datos?.proyecto || '', creadoPor: r.creado_por, creado: r.creado, actualizado: r.actualizado};
+      let mio = null;
+      for (const m of miembros) { nuevo.miembros[m.id] = {...m.datos, email: m.email, rol: m.rol, activo: m.activo, pendiente: !m.user_id}; if (m.user_id === MI_UID) mio = m.id; }
+      COLS.forEach(c => { S[c] = nuevo[c]; }); NOTIFS = notifs;
+      ME = mio; SIN_PERFIL = !mio; LISTO = true; AVISO_RED = ''; PANTALLA = 'app';
+      refrescarHilo();
+    } catch (e) { AVISO_RED = textoError(e); }
+    programar();
+  })();
+  await recargando; recargando = null;
+  if (otraVez) { otraVez = false; recargar(); }
+}
+function limpiar(data) { const d = {...data}; META.forEach(k => delete d[k]); return d; }
+function sin(o) { const c = {...o}; delete c.id; return c; }
+async function guardar(col, id, data) {
+  try {
+    if (col === 'miembros') {
+      const act = S.miembros[id] || {};
+      const fila = {};
+      const datos = {...Object.fromEntries(Object.entries(act).filter(([k]) => !CAMPOS_FILA_MIEMBRO.includes(k)))};
+      for (const [k, v] of Object.entries(data)) { if (['email', 'rol', 'activo'].includes(k)) fila[k] = v; else if (!CAMPOS_FILA_MIEMBRO.includes(k)) datos[k] = v; }
+      fila.datos = datos;
+      const {data: r, error} = await sb.from('miembros').update(fila).eq('id', id).select('id');
+      if (error) throw error; if (!r.length) throw new Error('permission denied');
+    } else {
+      const datos = limpiar(data), proyecto = col === 'proyectos' || col === 'config' ? '' : (datos.proyecto || '');
+      if (S[col][id]) {
+        const {data: r, error} = await sb.from('docs').update({datos, proyecto}).eq('col', col).eq('id', id).select('id');
+        if (error) throw error; if (!r.length) throw new Error('permission denied');
+      } else {
+        const {error} = await sb.from('docs').insert({col, id, proyecto, datos}); if (error) throw error;
+      }
+    }
+    await recargar(); return true;
+  } catch (e) { toast(textoError(e), true); return false; }
+}
+async function borrar(col, id) {
+  try {
+    if (col === 'archivos' && S.archivos[id]?.ruta) { const {error} = await sb.storage.from('archivos').remove([S.archivos[id].ruta]); if (error) throw error; }
+    if (col === 'proyectos') {   // los archivos del proyecto se borran del almacenamiento antes
+      const rutas = lista('archivos').filter(a => a.proyecto === id && a.ruta).map(a => a.ruta);
+      if (rutas.length) await sb.storage.from('archivos').remove(rutas);
+    }
+    const {data: r, error} = await sb.from('docs').delete().eq('col', col).eq('id', id).select('id');
+    if (error) throw error; if (!r.length) throw new Error('permission denied');
+    await recargar(); return true;
+  } catch (e) { toast(textoError(e), true); return false; }
+}
+function descargarArchivo(nombreArchivo, contenido, tipo) {
+  const url = URL.createObjectURL(new Blob([contenido], {type: tipo}));
+  const a = document.createElement('a'); a.href = url; a.download = nombreArchivo; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+let tt;
+function toast(t, error) {
+  const el = document.createElement('div'); el.className = 'toast' + (error ? ' error' : ''); el.textContent = t; el.setAttribute('role', 'status');
+  document.querySelectorAll('.toast').forEach(x => x.remove()); document.body.appendChild(el);
+  clearTimeout(tt); tt = setTimeout(() => el.remove(), 4800);
+}
+
+/* ======================= menciones con @ ======================= */
+const normaliza = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function equipoDe(pid) {
+  const p = S.proyectos[pid]; const act = lista('miembros').filter(m => m.activo !== false);
+  if (!p) return act;
+  const ids = new Set([p.coordinador, ...(p.subrogantes || []), ...(p.miembros || [])]);
+  return act.filter(m => ids.has(m.id) || ['admin', 'jefatura'].includes(m.rol));
+}
+const campoMencion = (name, valor, pid, ph) => `<div class="mencion-caja"><textarea name="${name}" data-mencion data-proyecto="${esc(pid || '')}" placeholder="${esc(ph || 'Escribe @ para etiquetar a alguien')}" style="min-height:110px">${esc(valor || '')}</textarea><div class="mencion-lista" hidden></div></div>`;
+function mencionesDe(texto, pid) {
+  const t = normaliza(texto);
+  return equipoDe(pid).filter(m => m.nombre && t.includes('@' + normaliza(m.nombre))).map(m => m.id);
+}
+function conMenciones(texto, ids) {
+  let h = esc(texto).replace(/(https:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  for (const id of ids || []) { const n = S.miembros[id]?.nombre; if (n) h = h.split(esc('@' + n)).join(`<span class="mencion">@${esc(n)}</span>`); }
+  return h;
+}
+let mencionCtx = null;
+function buscarMencion(ta) {
+  const caja = ta.parentElement.querySelector('.mencion-lista');
+  const antes = ta.value.slice(0, ta.selectionStart), m = antes.match(/(^|\s)@([^\s@]{0,30}(?: [^\s@]{0,30})?)$/);
+  if (!m) { caja.hidden = true; mencionCtx = null; return; }
+  const q = normaliza(m[2]);
+  const gente = equipoDe(ta.dataset.proyecto).filter(x => x.id !== ME && normaliza(x.nombre).split(/\s+/).some(p => p.startsWith(q.split(' ')[0])) && normaliza(x.nombre).includes(q)).slice(0, 6);
+  if (!gente.length) { caja.hidden = true; mencionCtx = null; return; }
+  mencionCtx = {ta, desde: ta.selectionStart - m[2].length - 1, sel: 0, gente};
+  caja.innerHTML = gente.map((x, i) => `<button type="button" class="${i === 0 ? 'act' : ''}" data-a="mencionar" data-id="${esc(x.id)}">${avatar(x.nombre, x.id).replace('class="avatar"', 'class="avatar" style="width:28px;height:28px;font-size:12px;background:' + colorDe(x.id) + '"')}<span>${esc(x.nombre)}<br><small style="color:var(--texto-3)">${esc(x.institucion || '')}</small></span></button>`).join('');
+  caja.hidden = false;
+}
+function insertarMencion(id) {
+  if (!mencionCtx) return; const {ta, desde} = mencionCtx, n = S.miembros[id]?.nombre || '';
+  const fin = ta.selectionStart; ta.value = ta.value.slice(0, desde) + '@' + n + ' ' + ta.value.slice(fin);
+  const pos = desde + n.length + 2; ta.focus(); ta.setSelectionRange(pos, pos);
+  ta.parentElement.querySelector('.mencion-lista').hidden = true; mencionCtx = null;
+}
+
+/* ======================= modal ======================= *//* ======================= modal ======================= */
+let alEnviar = null, alEliminar = null;
+function abrirModal(titulo, cuerpo, opts = {}) {
+  alEnviar = opts.enviar || null; alEliminar = opts.eliminar || null;
+  $('#capa').innerHTML = `<div class="velo" ${opts.fija ? '' : 'data-a="cerrar-velo"'}><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(titulo)}">
+    <h2>${esc(titulo)}</h2>
+    ${alEnviar ? `<form id="fmodal" novalidate>${cuerpo}<div class="botones">
+      ${alEliminar ? '<button type="button" class="btn peligro izq" data-a="m-eliminar">Eliminar</button>' : ''}
+      ${opts.fija ? '' : '<button type="button" class="btn sec" data-a="cerrar">Cancelar</button>'}
+      <button type="submit" class="btn">${esc(opts.boton || 'Guardar')}</button></div></form>`
+    : `${cuerpo}<div class="botones">${opts.pie || ''}<button type="button" class="btn sec" data-a="cerrar">Cerrar</button></div>`}
+  </div></div>`;
+  $('#capa .modal input:not([type=hidden]):not([disabled]),#capa .modal select,#capa .modal textarea,#capa .modal .btn')?.focus();
+}
+const cerrarModal = () => { $('#capa').innerHTML = ''; alEnviar = alEliminar = null; HILO = null; mencionCtx = null; };
+const campo = (et, html, full, ayuda) => `<label class="campo${full ? ' full' : ''}"><span>${et}</span>${html}${ayuda ? `<small>${ayuda}</small>` : ''}</label>`;
+const inp = (n, v, t = 'text', extra = '') => `<input name="${n}" type="${t}" value="${esc(v ?? '')}" ${extra}>`;
+const sel = (n, opciones, v, extra = '') => `<select name="${n}" ${extra}>${opciones.map(([k, t]) => `<option value="${esc(k)}" ${String(k) === String(v ?? '') ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+const area = (n, v) => `<textarea name="${n}">${esc(v ?? '')}</textarea>`;
+const marcas = (n, items, sel) => `<div class="marcas">${items.map(([k, t]) => `<label><input type="checkbox" name="${n}" value="${esc(k)}" ${(sel || []).includes(k) ? 'checked' : ''}>${esc(t)}</label>`).join('') || '<span>No hay personas registradas aún.</span>'}</div>`;
+const optsMiembros = (vacio = 'Sin asignar') => [['', vacio], ...lista('miembros').filter(m => m.activo !== false).sort((a, b) => a.nombre.localeCompare(b.nombre)).map(m => [m.id, `${m.nombre} · ${ROLES[m.rol]?.split(' ')[0] || ''}`])];
+
+/* ======================= formularios ======================= */
+function fPerfil() {
+  const m = yo() || {};
+  abrirModal('Editar mi perfil', `<div class="campos">
+      ${campo('Nombre completo *', inp('nombre', m.nombre, 'text', 'required autocomplete="name"'))}
+      ${campo('Cargo o función', inp('cargo', m.cargo))}
+      ${campo('Institución', inp('institucion', m.institucion))}
+      ${campo('Teléfono', inp('tel', m.tel, 'tel'))}
+      ${campo('Sistema que uso', sel('sistema', SISTEMAS_USO, m.sistema))}
+      ${campo('Correo de acceso', inp('email', m.email, 'email', 'disabled'), false, 'Para cambiarlo, pídelo al administrador/a.')}
+      <label class="campo full" style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" name="correos" ${m.correos !== false ? 'checked' : ''} style="width:20px;height:20px">Recibir por correo un resumen de las tareas y actividades que me asignen (como máximo uno cada 3 horas). Las menciones, comentarios y cambios se ven en la campana.</label>
+    </div>`, {
+    enviar: async f => {
+      const nom = f.get('nombre').trim(); if (!nom) return toast('Escribe tu nombre.', true);
+      if (await guardar('miembros', ME, {nombre: nom, cargo: f.get('cargo').trim(), institucion: f.get('institucion').trim(), tel: f.get('tel').trim(), sistema: f.get('sistema'), correos: f.get('correos') === 'on'})) { cerrarModal(); toast('Perfil actualizado.'); }
+    }
+  });
+}
+const SISTEMAS_USO = [['', 'Elegir…'], ['Teams MMA', 'Teams ministerial'], ['Teams FAO', 'Teams FAO'], ['Google', 'Google Workspace'], ['Correo MMA', 'Correo ministerial sin Teams'], ['Otro', 'Otro']];
+function fPersona(m) {
+  const nueva = !m; m = m || {rol: 'funcionario', institucion: 'Ministerio del Medio Ambiente'};
+  abrirModal(nueva ? 'Agregar persona' : 'Editar persona', `
+    ${nueva ? '<p class="msg info">Al guardar, la plataforma le envía un correo de invitación. La persona abre la plataforma, elige «Crear mi contraseña» con ese mismo correo y entra.</p>' : ''}
+    <div class="campos">
+      ${campo('Nombre completo *', inp('nombre', m.nombre, 'text', 'required'))}
+      ${campo('Correo *', inp('email', m.email, 'email', 'required'), false, 'Con este correo iniciará sesión.')}
+      ${campo('Perfil *', sel('rol', Object.entries(ROLES), m.rol, m.id === ME ? 'disabled' : ''))}
+      ${campo('Cargo', inp('cargo', m.cargo))}
+      ${campo('Institución', inp('institucion', m.institucion))}
+      ${campo('Teléfono', inp('tel', m.tel, 'tel'))}
+      ${campo('Sistema que usa', sel('sistema', SISTEMAS_USO, m.sistema), true)}
+      <details class="campo full" ${tieneHorario(m) ? 'open' : ''}><summary style="cursor:pointer;min-height:36px">Horario semanal (opcional: si lo dejas en blanco, la persona lo completa al entrar)</summary>${campoHorario(m.horario).replace(/ required/g, '')}</details>
+    </div>`, {
+    boton: nueva ? 'Agregar y enviar invitación' : 'Guardar',
+    enviar: async f => {
+      const h = leerHorario(f), hCompleto = DIAS_HAB.every(([k]) => h[k]);
+      if (!hCompleto && DIAS_HAB.some(([k]) => h[k])) return toast('Completa el horario de los cinco días o déjalo en blanco.', true);
+      const d = {nombre: f.get('nombre').trim(), email: f.get('email').trim(), rol: f.get('rol') || m.rol, cargo: f.get('cargo').trim(), institucion: f.get('institucion').trim(), tel: f.get('tel').trim(), sistema: f.get('sistema'), ...(hCompleto ? {horario: h} : {})};
+      if (!d.nombre || !d.email) return toast('Nombre y correo son obligatorios.', true);
+      if (nueva) {
+        try {
+          const {error} = await sb.from('miembros').insert({email: d.email, rol: d.rol, datos: {nombre: d.nombre, cargo: d.cargo, institucion: d.institucion, tel: d.tel, sistema: d.sistema, ...(d.horario ? {horario: d.horario} : {})}});
+          if (error) throw error; await recargar(); mostrarEnlace(d.nombre);
+        } catch (e) { toast(textoError(e), true); }
+      } else if (await guardar('miembros', m.id, d)) { cerrarModal(); toast('Datos actualizados.'); }
+    }
+  });
+}
+function mostrarEnlace(nom) {
+  const texto = `Hola ${nom.split(' ')[0]}: te di acceso a la plataforma del Departamento de Finanzas Climáticas y Medios de Implementación. Entra a ${URL_APP()} , elige «Crear mi contraseña» y usa tu correo. Te debería haber llegado también un correo de invitación (revisa spam).`;
+  abrirModal('Persona agregada', `<p>Le enviamos a <b>${esc(nom)}</b> un correo de invitación. Si no le llega (puede caer en spam), envíale este mensaje por tu correo o por Teams:</p>
+    <label class="campo full"><span>Mensaje sugerido</span><textarea readonly style="min-height:120px">${esc(texto)}</textarea></label>`,
+    {pie: `<button class="btn izq" data-a="copiar" data-v="${esc(texto)}">Copiar mensaje</button>`});
+}
+function fVacaciones() {
+  const m = yo();
+  abrirModal('Mis vacaciones', `<div class="campos">
+    ${campo('Desde', inp('desde', m.vacDesde || hoy(), 'date'))}
+    ${campo('Hasta', inp('hasta', m.vacHasta || '', 'date'))}
+    ${campo('Quién me reemplaza (opcional)', sel('reemplazo', optsMiembros('Nadie'), m.vacReemplazo), true)}
+  </div>`, {
+    eliminar: m.vacDesde ? async () => { if (await guardar('miembros', ME, {vacDesde: '', vacHasta: '', vacReemplazo: ''})) { cerrarModal(); toast('Vacaciones eliminadas.'); } } : null,
+    enviar: async f => {
+      const de = f.get('desde'), ha = f.get('hasta') || f.get('desde');
+      if (!de) return toast('Indica la fecha de inicio.', true); if (ha < de) return toast('La fecha de término es anterior al inicio.', true);
+      if (await guardar('miembros', ME, {vacDesde: de, vacHasta: ha, vacReemplazo: f.get('reemplazo')})) { cerrarModal(); toast('Vacaciones registradas.'); }
+    }
+  });
+}
+function fProyecto(p, padre) {
+  p = p || {padre: padre || '', moneda: 'CLP', estado: 'Formulación', subrogantes: [], miembros: [], inicio: hoy(), duracion: 12};
+  const otros = lista('proyectos').filter(x => x.id !== p.id && !x.padre).map(x => [x.id, x.nombre]);
+  const sub = p.subrogantes || [];
+  abrirModal(p.id ? 'Editar ficha del proyecto' : (padre ? 'Nuevo subproyecto' : 'Nuevo proyecto'), `<div class="campos">
+    ${campo('Nombre del proyecto *', inp('nombre', p.nombre, 'text', 'required'), true)}
+    ${campo('Código o sigla', inp('codigo', p.codigo))}
+    ${campo('Proyecto padre', sel('padre', [['', 'Ninguno (proyecto principal)'], ...otros], p.padre))}
+    ${campo('Objetivo / descripción', area('descripcion', p.descripcion), true)}
+    ${campo('Fuente de financiamiento', inp('fuente', p.fuente, 'text', 'placeholder="Ej.: Fondo Verde para el Clima"'))}
+    ${campo('Agencia implementadora / contraparte', inp('agencia', p.agencia))}
+    ${campo('Coordinador/a *', sel('coordinador', optsMiembros('Elegir…'), p.coordinador, 'required'), true)}
+    ${campo('Subrogante 1', sel('sub1', optsMiembros('—'), sub[0]))}
+    ${campo('Subrogante 2', sel('sub2', optsMiembros('—'), sub[1]))}
+    ${campo('Subrogante 3', sel('sub3', optsMiembros('—'), sub[2]))}
+    ${campo('Estado', sel('estado', EST_PROY.map(x => [x, x]), p.estado))}
+    ${campo('Monto del proyecto *', inp('monto', p.monto, 'number', 'min="0" step="1" required'))}
+    ${campo('Moneda', sel('moneda', [['CLP', 'CLP – Peso chileno'], ['USD', 'USD – Dólar'], ['EUR', 'EUR – Euro'], ['UF', 'UF']].map(([a, b]) => [a === 'UF' ? 'CLF' : a, b]), p.moneda))}
+    ${campo('Fecha de inicio *', inp('inicio', p.inicio, 'date', 'required'))}
+    ${campo('Duración (meses) *', inp('duracion', p.duracion, 'number', 'min="1" step="1" required'))}
+    ${campo('Equipo del proyecto (consultores y funcionarios)', marcas('miembros', lista('miembros').filter(m => m.activo !== false).sort((a, b) => a.nombre.localeCompare(b.nombre)).map(m => [m.id, `${m.nombre} (${ROLES[m.rol]?.split(' ')[0] || ''})`]), p.miembros), true)}
+  </div>`, {
+    eliminar: p.id && esGestor() ? async () => {
+      const id = p.id;
+      if (await borrar('proyectos', id)) { cerrarModal(); location.hash = 'proyectos'; toast('Proyecto eliminado.'); }
+    } : null,
+    enviar: async f => {
+      const req = ['nombre', 'coordinador', 'monto', 'inicio', 'duracion'];
+      if (req.some(k => !String(f.get(k) || '').trim())) return toast('Completa los campos obligatorios (*).', true);
+      const subs = [...new Set([f.get('sub1'), f.get('sub2'), f.get('sub3')].filter(Boolean))].filter(x => x !== f.get('coordinador')).slice(0, 3);
+      const id = p.id || nuevoId();
+      const d = {...sin(p), nombre: f.get('nombre').trim(), codigo: f.get('codigo').trim(), padre: f.get('padre'), descripcion: f.get('descripcion').trim(),
+        fuente: f.get('fuente').trim(), agencia: f.get('agencia').trim(), coordinador: f.get('coordinador'), subrogantes: subs, estado: f.get('estado'),
+        monto: +f.get('monto') || 0, moneda: f.get('moneda'), inicio: f.get('inicio'), duracion: +f.get('duracion') || 1, miembros: f.getAll('miembros'),
+        creadoPor: p.creadoPor || ME, creado: p.creado || new Date().toISOString()};
+      d.fin = sumarMeses(d.inicio, d.duracion);
+      if (await guardar('proyectos', id, d)) { cerrarModal(); toast(p.id ? 'Ficha actualizada.' : 'Proyecto creado.'); location.hash = 'proyecto-' + id; }
+    }
+  });
+}
+function fActividad(pid, a) {
+  a = a || {estado: 'planificada', inicio: hoy()};
+  const p = S.proyectos[pid];
+  const equipo = [p.coordinador, ...(p.subrogantes || []), ...(p.miembros || [])].filter((v, i, s) => v && s.indexOf(v) === i);
+  abrirModal(a.id ? 'Editar actividad' : 'Nueva actividad', `<div class="campos">
+    ${campo('Actividad *', inp('titulo', a.titulo, 'text', 'required'), true)}
+    ${campo('Descripción', area('descripcion', a.descripcion), true)}
+    ${campo('Responsable', sel('responsable', [['', 'Sin asignar'], ...equipo.map(u => [u, nombre(u)])], a.responsable))}
+    ${campo('Estado', sel('estado', Object.entries(EST_ACT), a.estado))}
+    ${campo('Inicio', inp('inicio', a.inicio, 'date'))}
+    ${campo('Término', inp('fin', a.fin, 'date'))}
+  </div>`, {
+    eliminar: a.id ? async () => { if (await borrar('actividades', a.id)) { cerrarModal(); toast('Actividad eliminada.'); } } : null,
+    enviar: async f => {
+      if (!f.get('titulo').trim()) return toast('Escribe el nombre de la actividad.', true);
+      const d = {...sin(a), proyecto: pid, titulo: f.get('titulo').trim(), descripcion: f.get('descripcion').trim(), responsable: f.get('responsable'), estado: f.get('estado'), inicio: f.get('inicio'), fin: f.get('fin'), creadoPor: a.creadoPor || ME};
+      if (await guardar('actividades', a.id || nuevoId(), d)) { cerrarModal(); toast('Actividad guardada.'); }
+    }
+  });
+}
+function fTarea(pid, t, actividad) {
+  t = t || {actividad: actividad || ''};
+  const p = S.proyectos[pid];
+  const equipo = [p.coordinador, ...(p.subrogantes || []), ...(p.miembros || [])].filter((v, i, s) => v && s.indexOf(v) === i);
+  abrirModal(t.id ? 'Editar tarea' : 'Nueva tarea', `<div class="campos">
+    ${campo('Tarea *', inp('titulo', t.titulo, 'text', 'required'), true)}
+    ${campo('Asignada a *', sel('asignado', [['', 'Elegir…'], ...equipo.map(u => [u, nombre(u)])], t.asignado, 'required'))}
+    ${campo('Fecha límite', inp('vence', t.vence, 'date'))}
+    ${campo('Actividad asociada', sel('actividad', [['', 'Ninguna'], ...lista('actividades').filter(a => a.proyecto === pid).map(a => [a.id, a.titulo])], t.actividad), true)}
+    ${campo('Notas', area('notas', t.notas), true)}
+  </div>`, {
+    eliminar: t.id ? async () => { if (await borrar('tareas', t.id)) { cerrarModal(); toast('Tarea eliminada.'); } } : null,
+    enviar: async f => {
+      if (!f.get('titulo').trim() || !f.get('asignado')) return toast('Escribe la tarea y a quién se asigna.', true);
+      const d = {...sin(t), proyecto: pid, titulo: f.get('titulo').trim(), asignado: f.get('asignado'), vence: f.get('vence'), actividad: f.get('actividad'), notas: f.get('notas').trim(), hecha: !!t.hecha, creadoPor: t.creadoPor || ME};
+      if (await guardar('tareas', t.id || nuevoId(), d)) { cerrarModal(); toast('Tarea guardada.'); }
+    }
+  });
+}
+function fPartida(pid, x) {
+  x = x || {};
+  const m = S.proyectos[pid].moneda;
+  abrirModal(x.id ? 'Editar partida' : 'Nueva partida presupuestaria', `<div class="campos">
+    ${campo('Partida *', inp('partida', x.partida, 'text', 'required placeholder="Ej.: Consultorías"'), true)}
+    ${campo(`Monto asignado (${esc(m)})`, inp('asignado', x.asignado, 'number', 'min="0" step="1"'))}
+    ${campo(`Monto ejecutado (${esc(m)})`, inp('ejecutado', x.ejecutado, 'number', 'min="0" step="1"'))}
+    ${campo('Nota', inp('nota', x.nota), true)}
+  </div>`, {
+    eliminar: x.id ? async () => { if (await borrar('partidas', x.id)) { cerrarModal(); toast('Partida eliminada.'); } } : null,
+    enviar: async f => {
+      if (!f.get('partida').trim()) return toast('Escribe el nombre de la partida.', true);
+      const d = {...sin(x), proyecto: pid, partida: f.get('partida').trim(), asignado: +f.get('asignado') || 0, ejecutado: +f.get('ejecutado') || 0, nota: f.get('nota').trim(), actualizado: hoy()};
+      if (await guardar('partidas', x.id || nuevoId(), d)) { cerrarModal(); toast('Presupuesto actualizado.'); }
+    }
+  });
+}
+const ACCESOS = [
+  ['abierto', 'Cualquiera con el enlace puede abrirlo'],
+  ['mma', 'Solo personas con cuenta del MMA'],
+  ['fao', 'Solo personas con cuenta de FAO'],
+  ['invitados', 'Solo personas invitadas: hay que pedir acceso']
+];
+const ACCESO_ETQ = {abierto: ['verde', 'Acceso abierto'], mma: ['azul', 'Solo cuentas MMA'], fao: ['azul', 'Solo cuentas FAO'], invitados: ['amarillo', 'Requiere pedir acceso']};
+function fCarpeta(pid, x) {
+  x = x || {acceso: 'invitados'};
+  const p = S.proyectos[pid];
+  const equipo = [p.coordinador, ...(p.subrogantes || []), ...(p.miembros || [])].filter((v, i, s) => v && s.indexOf(v) === i);
+  abrirModal(x.id ? 'Editar enlace del repositorio' : 'Enlazar carpeta o documento', `<div class="campos">
+    ${campo('Nombre *', inp('nombre', x.nombre, 'text', 'required placeholder="Ej.: Informes de avance"'), true)}
+    ${campo('Enlace (https://…) *', inp('url', x.url, 'url', 'required placeholder="https://"'), true, 'Pega el enlace compartido de SharePoint, Teams, Google Drive u otro sistema.')}
+    ${campo('Sistema', sel('sistema', SISTEMAS.map(s => [s, s]), x.sistema))}
+    ${campo('¿Quién puede abrirlo?', sel('acceso', ACCESOS, x.acceso))}
+    ${campo('A quién pedir acceso', sel('pedirA', [['', 'Nadie / no aplica'], ...equipo.map(u => [u, nombre(u)])], x.pedirA ?? (x.id ? '' : ME)), false, 'Aparece como aviso para quien no pueda abrirlo.')}
+    ${campo('Descripción', inp('descripcion', x.descripcion))}
+    <label class="campo full" style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" name="principal" ${x.principal ? 'checked' : ''} style="width:20px;height:20px">Es el espacio principal de trabajo del proyecto (se destaca arriba)</label>
+  </div>`, {
+    eliminar: x.id ? async () => { if (await borrar('carpetas', x.id)) { cerrarModal(); toast('Enlace eliminado.'); } } : null,
+    enviar: async f => {
+      const url = f.get('url').trim();
+      if (!f.get('nombre').trim() || !okUrl(url)) return toast('Escribe un nombre y un enlace que comience con https://', true);
+      const id = x.id || nuevoId(), principal = f.get('principal') === 'on';
+      const d = {...sin(x), proyecto: pid, nombre: f.get('nombre').trim(), url, sistema: f.get('sistema'), acceso: f.get('acceso'), pedirA: f.get('pedirA'), principal, descripcion: f.get('descripcion').trim(), fecha: x.fecha || hoy()};
+      if (principal) for (const o of lista('carpetas').filter(c => c.proyecto === pid && c.principal && c.id !== id)) await guardar('carpetas', o.id, {...sin(o), principal: false});
+      if (await guardar('carpetas', id, d)) { cerrarModal(); toast('Enlace guardado en el repositorio.'); }
+    }
+  });
+}
+const MAX_MB = 50;
+const tamano = b => b > 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const ICONO = n => { const e = (String(n).split('.').pop() || '').toLowerCase(); return ({pdf: 'PDF', doc: 'DOC', docx: 'DOC', xls: 'XLS', xlsx: 'XLS', csv: 'CSV', ppt: 'PPT', pptx: 'PPT', png: 'IMG', jpg: 'IMG', jpeg: 'IMG', zip: 'ZIP'})[e] || 'ARCH'; };
+function fArchivo(pid) {
+  abrirModal('Subir archivos a la plataforma', `
+    <p class="msg info" style="margin-top:0">Para documentos que se comparten para leer o descargar: versiones finales, informes, convenios, presentaciones. Lo que se edita en conjunto en vivo debe quedar en su sistema (Teams, SharePoint, Google Drive) y enlazarse.</p>
+    <div class="campos">
+      ${campo('Archivos *', `<input type="file" name="archivos" multiple required style="height:auto;padding:10px">`, true, `Hasta ${MAX_MB} MB por archivo.`)}
+      ${campo('Descripción o versión', inp('descripcion', '', 'text', 'placeholder="Ej.: Versión aprobada por el GCF, 12/11/2026"'), true)}
+    </div>`, {
+    boton: 'Subir',
+    enviar: async f => {
+      const fs = f.getAll('archivos').filter(x => x && x.size >= 0 && x.name);
+      if (!fs.length) return toast('Elige al menos un archivo.', true);
+      const grande = fs.find(x => x.size > MAX_MB * 1048576); if (grande) return toast(`«${grande.name}» supera los ${MAX_MB} MB.`, true);
+      const btn = $('#fmodal [type=submit]'); btn.disabled = true;
+      let ok = 0;
+      for (const [i, a] of fs.entries()) {
+        btn.textContent = `Subiendo ${i + 1} de ${fs.length}…`;
+        const fid = nuevoId(), limpio = a.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '_').slice(-120) || 'archivo';
+        const ruta = `${pid}/${fid}/${limpio}`;
+        try {
+          const {error} = await sb.storage.from('archivos').upload(ruta, a, {contentType: a.type || 'application/octet-stream', upsert: false});
+          if (error) throw error;
+          const r = await sb.from('docs').insert({col: 'archivos', id: fid, proyecto: pid, datos: {proyecto: pid, nombre: a.name, tipo: a.type || '', tamano: a.size, descripcion: f.get('descripcion').trim(), ruta}});
+          if (r.error) { await sb.storage.from('archivos').remove([ruta]); throw r.error; }
+          ok++;
+        } catch (e) { toast(`${a.name}: ${textoError(e)}`, true); }
+      }
+      await recargar(); if (ok) { cerrarModal(); toast(ok === 1 ? 'Archivo subido.' : `${ok} archivos subidos.`); } else { btn.disabled = false; btn.textContent = 'Subir'; }
+    }
+  });
+}
+function fEvento(e, fecha, pid) {
+  e = e || {fecha: fecha || hoy(), ini: '10:00', fin: '11:00', proyecto: pid || '', modalidad: 'Teams MMA', participantes: [ME], contactos: [], externos: false, importante: false};
+  abrirModal(e.id ? 'Editar reunión' : 'Registrar reunión', `
+    <p class="msg info" style="margin-top:0">Agenda primero la reunión en tu propio sistema (Teams, Google, Zoom) para que se genere el enlace y salgan las invitaciones. Luego regístrala aquí pegando el enlace.</p>
+    <div class="campos">
+    ${campo('Título *', inp('titulo', e.titulo, 'text', 'required'), true)}
+    ${campo('Fecha *', inp('fecha', e.fecha, 'date', 'required'))}
+    ${campo('Proyecto', sel('proyecto', [['', 'General del departamento'], ...visibles().map(p => [p.id, p.nombre])], e.proyecto))}
+    ${campo('Hora de inicio', inp('ini', e.ini, 'time'))}
+    ${campo('Hora de término', inp('fin', e.fin, 'time'))}
+    ${campo('Agendada en', sel('modalidad', MODALIDADES.map(x => [x, x]), e.modalidad))}
+    ${campo('Lugar (si es presencial)', inp('lugar', e.lugar))}
+    ${campo('Enlace de la reunión', inp('enlace', e.enlace, 'url', 'placeholder="https://teams.microsoft.com/… o https://meet.google.com/…"'), true, 'Cópialo desde la invitación que creaste en tu sistema.')}
+    <div class="campo full"><span>Marcar como</span><div class="chips">
+      <label class="chip" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="externos" ${e.externos ? 'checked' : ''} style="width:18px;height:18px">Con actores externos</label>
+      <label class="chip" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="importante" ${e.importante ? 'checked' : ''} style="width:18px;height:18px">Importante</label></div></div>
+    ${campo('Participantes del equipo', marcas('participantes', lista('miembros').filter(m => m.activo !== false).sort((a, b) => a.nombre.localeCompare(b.nombre)).map(m => [m.id, m.nombre]), e.participantes), true)}
+    ${campo('Contactos externos (del directorio)', marcas('contactos', lista('contactos').sort((a, b) => a.nombre.localeCompare(b.nombre)).map(c => [c.id, `${c.nombre} · ${c.institucion || ''}`]), e.contactos), true)}
+    ${campo('Descripción / agenda', area('descripcion', e.descripcion), true)}
+  </div>`, {
+    eliminar: e.id ? async () => { if (await borrar('eventos', e.id)) { cerrarModal(); toast('Reunión eliminada.'); } } : null,
+    enviar: async f => {
+      if (!f.get('titulo').trim() || !f.get('fecha')) return toast('Indica título y fecha.', true);
+      const url = f.get('enlace').trim(); if (url && !okUrl(url)) return toast('El enlace debe comenzar con https://', true);
+      const d = {...sin(e), titulo: f.get('titulo').trim(), fecha: f.get('fecha'), ini: f.get('ini'), fin: f.get('fin'), proyecto: f.get('proyecto'), modalidad: f.get('modalidad'), lugar: f.get('lugar').trim(), enlace: url,
+        externos: f.get('externos') === 'on' || f.getAll('contactos').length > 0, importante: f.get('importante') === 'on', participantes: f.getAll('participantes'), contactos: f.getAll('contactos'), descripcion: f.get('descripcion').trim()};
+      if (await guardar('eventos', e.id || nuevoId(), d)) { cerrarModal(); toast('Reunión registrada en el calendario compartido.'); }
+    }
+  });
+}
+function fContacto(c) {
+  c = c || {proyectos: []};
+  abrirModal(c.id ? 'Editar contacto' : 'Nuevo contacto', `<div class="campos">
+    ${campo('Nombre *', inp('nombre', c.nombre, 'text', 'required'))}
+    ${campo('Cargo', inp('cargo', c.cargo))}
+    ${campo('Institución *', inp('institucion', c.institucion, 'text', 'required list="instituciones"') + `<datalist id="instituciones">${[...new Set(lista('contactos').map(x => x.institucion))].map(i => `<option value="${esc(i)}">`).join('')}</datalist>`)}
+    ${campo('País', inp('pais', c.pais || 'Chile'))}
+    ${campo('Correo', inp('email', c.email, 'email'))}
+    ${campo('Teléfono', inp('tel', c.tel, 'tel'))}
+    ${campo('Proyectos relacionados', marcas('proyectos', visibles().map(p => [p.id, p.nombre]), c.proyectos), true)}
+    ${campo('Notas', area('notas', c.notas), true)}
+  </div>`, {
+    eliminar: c.id && (esGestor() || c.creadoPor === ME) ? async () => { if (await borrar('contactos', c.id)) { cerrarModal(); toast('Contacto eliminado.'); } } : null,
+    enviar: async f => {
+      if (!f.get('nombre').trim() || !f.get('institucion').trim()) return toast('Nombre e institución son obligatorios.', true);
+      const d = {...sin(c), nombre: f.get('nombre').trim(), cargo: f.get('cargo').trim(), institucion: f.get('institucion').trim(), pais: f.get('pais').trim(), email: f.get('email').trim(), tel: f.get('tel').trim(), proyectos: f.getAll('proyectos'), notas: f.get('notas').trim(), creadoPor: c.creadoPor || ME};
+      if (await guardar('contactos', c.id || nuevoId(), d)) { cerrarModal(); toast('Contacto guardado.'); }
+    }
+  });
+}
+function fEnlace() {
+  abrirModal('Agregar enlace útil', `<div class="campos">${campo('Nombre *', inp('nombre', ''), true)}${campo('Enlace *', inp('url', '', 'url', 'placeholder="https://"'), true)}</div>`, {
+    enviar: async f => {
+      const url = f.get('url').trim(); if (!f.get('nombre').trim() || !okUrl(url)) return toast('Escribe un nombre y un enlace https://', true);
+      const cfg = S.config.general || {}; const enl = [...(cfg.enlaces || []), {id: nuevoId(), nombre: f.get('nombre').trim(), url}];
+      if (await guardar('config', 'general', {...cfg, enlaces: enl})) { cerrarModal(); toast('Enlace agregado para todo el equipo.'); }
+    }
+  });
+}
+
+/* ======================= detalle reunión / persona ======================= */
+function detalleTexto(e) { return [e.descripcion, e.enlace ? 'Enlace: ' + e.enlace : '', e.lugar ? 'Lugar: ' + e.lugar : ''].filter(Boolean).join('\n'); }
+const icsTxt = t => String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+function plegar(l) { const out = []; const te = new TextEncoder(); while (te.encode(l).length > 74) { let i = 74; while (te.encode(l.slice(0, i)).length > 74) i--; out.push(l.slice(0, i)); l = ' ' + l.slice(i); } out.push(l); return out.join('\r\n'); }
+const TZ_CHILE = ['BEGIN:VTIMEZONE', 'TZID:America/Santiago', 'BEGIN:STANDARD', 'DTSTART:19700405T000000', 'TZOFFSETFROM:-0300', 'TZOFFSETTO:-0400', 'RRULE:FREQ=YEARLY;BYMONTH=4;BYDAY=1SU', 'TZNAME:-04', 'END:STANDARD',
+  'BEGIN:DAYLIGHT', 'DTSTART:19700906T000000', 'TZOFFSETFROM:-0400', 'TZOFFSETTO:-0300', 'RRULE:FREQ=YEARLY;BYMONTH=9;BYDAY=1SU', 'TZNAME:-03', 'END:DAYLIGHT', 'END:VTIMEZONE'];
+const sello = () => new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const hm = h => (h || '09:00').replace(':', '') + '00';
+function icsCalendario(ev) { return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MMA FCMI//Plataforma//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', ...TZ_CHILE, ...ev, 'END:VCALENDAR'].map(plegar).join('\r\n') + '\r\n'; }
+function icsEvento(id) {
+  const e = S.eventos[id]; if (!e) return;
+  const f = e.fecha.replace(/-/g, ''), desc = [e.descripcion, e.enlace ? 'Enlace: ' + e.enlace : '', e.lugar ? 'Lugar: ' + e.lugar : ''].filter(Boolean).join('\n');
+  descargarArchivo((e.titulo || 'reunion').normalize('NFD').replace(/[^\w -]/g, '').trim().replace(/\s+/g, '-').slice(0, 60) + '.ics', icsCalendario(['BEGIN:VEVENT', `UID:${id}@fcmi`, `DTSTAMP:${sello()}`,
+    `DTSTART;TZID=America/Santiago:${f}T${hm(e.ini)}`, `DTEND;TZID=America/Santiago:${f}T${hm(e.fin || e.ini)}`, `SUMMARY:${icsTxt(e.titulo)}`,
+    `DESCRIPTION:${icsTxt(desc)}`, `LOCATION:${icsTxt(e.enlace || e.lugar || '')}`, ...(e.enlace ? [`URL:${e.enlace}`] : []), 'END:VEVENT']), 'text/calendar');
+}
+function icsSemanal() {
+  const w = semanal(), f = proximaSemanal().replace(/-/g, ''), BY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][w.dia] || 'MO';
+  descargarArchivo('reunion-semanal-fcmi.ics', icsCalendario(['BEGIN:VEVENT', 'UID:reunion-semanal@fcmi', `DTSTAMP:${sello()}`,
+    `DTSTART;TZID=America/Santiago:${f}T${hm(w.ini)}`, `DTEND;TZID=America/Santiago:${f}T${hm(w.fin || w.ini)}`, `RRULE:FREQ=WEEKLY;BYDAY=${BY}`,
+    `SUMMARY:${icsTxt(w.titulo)}`, `DESCRIPTION:${icsTxt('Unirse por Teams: ' + w.enlace + '\nPlanilla de seguimiento: ' + w.planilla)}`,
+    'LOCATION:Microsoft Teams', ...(okUrl(w.enlace) ? [`URL:${w.enlace}`] : []), 'END:VEVENT']), 'text/calendar');
+}
+function linkGoogle(e) { const d = e.fecha.replace(/-/g, ''); const a = (e.ini || '09:00').replace(':', '') + '00', b = (e.fin || e.ini || '10:00').replace(':', '') + '00'; return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc(e.titulo)}&dates=${d}T${a}/${d}T${b}&ctz=America/Santiago&details=${enc(detalleTexto(e))}&location=${enc(e.enlace || e.lugar || '')}`; }
+function linkOutlook(e) { return `https://outlook.office.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=${enc(e.titulo)}&startdt=${e.fecha}T${e.ini || '09:00'}:00&enddt=${e.fecha}T${e.fin || e.ini || '10:00'}:00&body=${enc(detalleTexto(e))}&location=${enc(e.enlace || e.lugar || '')}`; }
+const SEMANAL_DEF = {
+  activa: true, titulo: 'Reunión semanal del equipo', dia: 1, ini: '09:30', fin: '10:30',
+  enlace: 'https://teams.microsoft.com/l/meetup-join/19%3ameeting_ZDQzNzkxMDgtZDRmMC00NTUzLTkwZWItOTE3MjkzNzZjMjBi%40thread.v2/0?context=%7b%22Tid%22%3a%22b7885155-4ac9-4d4f-bc88-2a44d1bc213a%22%2c%22Oid%22%3a%2234780b42-667d-4f7f-be4e-52356be755ea%22%7d',
+  planilla: 'https://docs.google.com/spreadsheets/d/1ZkDH3Gcgn74w347gxNvXZn6XxIgyIBwXWeC9xtb0xjs/edit?gid=885426874#gid=885426874'
+};
+const DIAS_SEM = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const semanal = () => ({...SEMANAL_DEF, ...((S.config.general || {}).semanal || {})});
+function proximaSemanal() {
+  const w = semanal(), d = new Date(), ahora = d.toTimeString().slice(0, 5);
+  let n = (w.dia - d.getDay() + 7) % 7; if (n === 0 && ahora > (w.fin || w.ini)) n = 7;
+  d.setDate(d.getDate() + n); return isoLocal(d);
+}
+function tarjetaSemanal() {
+  const w = semanal(); if (!w.activa) return '';
+  const f = proximaSemanal(), esHoy = f === hoy();
+  return `<section class="tarjeta" style="border-top:4px solid var(--azul)">
+    <div class="sec-tit"><h3 style="margin:0">${esc(w.titulo)}</h3>${esAdmin() ? '<button class="btn link" data-a="editar-semanal">Editar</button>' : ''}</div>
+    <p style="margin:0 0 4px">Todos los ${esc(DIAS_SEM[w.dia])} · ${esc(w.ini)}${w.fin ? '–' + esc(w.fin) : ''}</p>
+    <p style="color:var(--texto-3);font-size:14px">${esHoy ? '<span class="etq verde">Hoy</span>' : 'Próxima: ' + esc(fDia(f))}</p>
+    <div style="display:grid;gap:8px">
+      ${okUrl(w.enlace) ? `<a class="btn" href="${esc(w.enlace)}" target="_blank" rel="noopener">Unirse por Teams</a>` : ''}
+      ${okUrl(w.planilla) ? `<a class="btn sec" href="${esc(w.planilla)}" target="_blank" rel="noopener">Planilla de seguimiento</a>` : ''}
+      <button class="btn link" data-a="ics-semanal" style="justify-self:center">Guardar la serie en mi calendario (.ics)</button>
+    </div>
+    <p style="font-size:13px;color:var(--texto-3);margin:8px 0 0">La planilla se usa en la reunión para revisar tareas pendientes y anunciar avances de cada proyecto.</p>
+  </section>`;
+}
+function verSemanal() {
+  const w = semanal();
+  abrirModal(w.titulo, `<dl class="ficha">
+    <dt>Cuándo</dt><dd>Todos los ${esc(DIAS_SEM[w.dia])}, ${esc(w.ini)}${w.fin ? '–' + esc(w.fin) : ''} · próxima ${esc(fDia(proximaSemanal()))}</dd>
+    ${okUrl(w.enlace) ? `<dt>Conexión</dt><dd><a class="btn peq" href="${esc(w.enlace)}" target="_blank" rel="noopener">Unirse por Teams</a></dd>` : ''}
+    ${okUrl(w.planilla) ? `<dt>Planilla</dt><dd><a href="${esc(w.planilla)}" target="_blank" rel="noopener">Planilla de seguimiento (tareas pendientes y avances)</a></dd>` : ''}
+    <dt>Guardar en mi calendario</dt><dd><a href="#" data-a="ics-semanal">Descargar serie semanal (.ics)</a></dd></dl>`,
+    {pie: esAdmin() ? '<button class="btn sec izq" data-a="editar-semanal">Editar</button>' : ''});
+}
+function fSemanal() {
+  const w = semanal();
+  abrirModal('Reunión semanal del equipo', `<div class="campos">
+    ${campo('Nombre', inp('titulo', w.titulo), true)}
+    ${campo('Día', sel('dia', [1, 2, 3, 4, 5].map(d => [d, DIAS_SEM[d][0].toUpperCase() + DIAS_SEM[d].slice(1)]), w.dia))}
+    <div class="campo"><span>Mostrar</span><label class="chip" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="activa" ${w.activa ? 'checked' : ''} style="width:18px;height:18px">En inicio y calendario</label></div>
+    ${campo('Hora de inicio', inp('ini', w.ini, 'time'))}
+    ${campo('Hora de término', inp('fin', w.fin, 'time'))}
+    ${campo('Enlace de Teams', inp('enlace', w.enlace, 'url'), true)}
+    ${campo('Planilla de seguimiento', inp('planilla', w.planilla, 'url'), true)}
+  </div>`, {
+    enviar: async f => {
+      const n = {activa: f.get('activa') === 'on', titulo: f.get('titulo').trim() || SEMANAL_DEF.titulo, dia: +f.get('dia'), ini: f.get('ini') || '09:30', fin: f.get('fin'), enlace: f.get('enlace').trim(), planilla: f.get('planilla').trim()};
+      if ((n.enlace && !okUrl(n.enlace)) || (n.planilla && !okUrl(n.planilla))) return toast('Los enlaces deben comenzar con https://', true);
+      const cfg = S.config.general || {};
+      if (await guardar('config', 'general', {...cfg, semanal: n})) { cerrarModal(); toast('Reunión semanal actualizada.'); }
+    }
+  });
+}
+function verEvento(id) {
+  const e = S.eventos[id]; if (!e) return;
+  const p = S.proyectos[e.proyecto];
+  const puede = esGestor() || e.creadoPor === ME || (p && puedeEditarProy(p));
+  const cs = (e.contactos || []).map(c => S.contactos[c]).filter(Boolean);
+  const correos = cs.map(c => c.email).filter(Boolean).join('; ');
+  abrirModal(e.titulo, `<div class="chips" style="margin:-6px 0 14px">${e.importante ? '<span class="etq rojo">Importante</span>' : ''}${e.externos ? '<span class="etq amarillo">Con actores externos</span>' : ''}</div><dl class="ficha">
+    <dt>Fecha</dt><dd>${esc(fLarga(e.fecha))}</dd>
+    <dt>Horario</dt><dd>${esc(e.ini || '')}${e.fin ? ' – ' + esc(e.fin) : ''}</dd>
+    <dt>Proyecto</dt><dd>${p ? `<a href="#proyecto-${esc(e.proyecto)}" data-a="cerrar">${esc(p.nombre)}</a>` : 'General del departamento'}</dd>
+    <dt>Agendada en</dt><dd>${esc(e.modalidad || '—')}${e.lugar ? ' · ' + esc(e.lugar) : ''} · registrada por ${esc(nombre(e.creadoPor))}</dd>
+    ${e.enlace && okUrl(e.enlace) ? `<dt>Conexión</dt><dd><a class="btn peq" href="${esc(e.enlace)}" target="_blank" rel="noopener">Unirse a la reunión</a></dd>` : ''}
+    <dt>Equipo</dt><dd>${(e.participantes || []).map(nombre).map(esc).join(', ') || '—'}</dd>
+    ${cs.length ? `<dt>Externos</dt><dd>${cs.map(c => `${esc(c.nombre)} <small>(${esc(c.institucion || '')})</small>`).join('<br>')}</dd>` : ''}
+    ${e.descripcion ? `<dt>Agenda</dt><dd style="white-space:pre-wrap">${esc(e.descripcion)}</dd>` : ''}
+    <dt>Guardar en mi calendario</dt><dd><a href="#" data-a="ics" data-id="${esc(id)}">Descargar .ics</a> (Outlook, Teams, Google, Apple) · <a href="${esc(linkOutlook(e))}" target="_blank" rel="noopener">Outlook web</a> · <a href="${esc(linkGoogle(e))}" target="_blank" rel="noopener">Google Calendar</a></dd>
+  </dl>`, {pie: `${puede ? `<button class="btn sec izq" data-a="editar-evento" data-id="${esc(id)}">Editar</button>` : ''}${correos ? `<button class="btn sec" data-a="copiar" data-v="${esc(correos)}">Copiar correos externos</button>` : ''}`});
+}
+function verMiembro(id) {
+  const m = S.miembros[id]; if (!m) return;
+  const ps = proyectosDe(id);
+  abrirModal(m.nombre, `<div class="persona" style="margin-bottom:16px">${avatar(m.nombre, id)}<div><b>${esc(m.cargo || '')}</b><br><span class="rol">${esc(ROLES[m.rol] || '')}</span></div></div>
+  <dl class="ficha">
+    <dt>Institución</dt><dd>${esc(m.institucion || '—')}</dd>
+    <dt>Horario</dt><dd>${semanaMini(m)}</dd>
+    <dt>Hoy</dt><dd>${etqEstado(m)}${enVacaciones(m) ? ` hasta el ${esc(fCorta(m.vacHasta))}${m.vacReemplazo ? ' · reemplaza ' + esc(nombre(m.vacReemplazo)) : ''}` : ''}</dd>
+    ${m.vacDesde && m.vacDesde > hoy() ? `<dt>Próximas vacaciones</dt><dd>${esc(fCorta(m.vacDesde))} al ${esc(fCorta(m.vacHasta))}</dd>` : ''}
+    <dt>Correo</dt><dd>${m.email ? `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>` : '—'}</dd>
+    <dt>Teléfono</dt><dd>${esc(m.tel || '—')}</dd>
+    <dt>Sistema que usa</dt><dd>${esc(m.sistema || '—')}</dd>
+    <dt>Proyectos</dt><dd>${ps.map(p => `<a href="#proyecto-${esc(p.id)}" data-a="cerrar">${esc(p.nombre)}</a> <small>(${esc(rolProyecto(p, id))})</small>`).join('<br>') || '—'}</dd>
+  </dl>`, {pie: m.email ? `<button class="btn sec izq" data-a="copiar" data-v="${esc(m.email)}">Copiar correo</button>` : ''});
+}
+
+/* ======================= piezas de vista ======================= */
+const vacio = t => `<div class="vacio">${t}</div>`;
+const hace = iso => { const d = (Date.now() - new Date(iso)) / 6e4; if (!iso || isNaN(d)) return ''; if (d < 1) return 'recién'; if (d < 60) return `hace ${Math.round(d)} min`; if (d < 1440) return `hace ${Math.round(d / 60)} h`; return new Date(iso).toLocaleDateString('es-CL', {day: 'numeric', month: 'short'}); };
+const puedePublicarGeneral = () => ['admin', 'jefatura', 'coordinador'].includes(rol());
+const avisosDe = pid => lista('avisos').filter(a => (a.proyecto || '') === (pid || '') && (!a.hasta || a.hasta >= hoy())).sort((a, b) => (b.fijado ? 1 : 0) - (a.fijado ? 1 : 0) || (b.creado || '').localeCompare(a.creado || ''));
+function avisoHtml(a, conProyecto) {
+  const p = S.proyectos[a.proyecto];
+  const puede = a.creadoPor === ME || esGestor() || (p && puedeEditarProy(p));
+  return `<article class="aviso ${a.fijado ? 'fijado' : ''}">${avatar(nombre(a.creadoPor), a.creadoPor)}
+    <div class="meta"><b style="color:var(--texto)">${esc(nombre(a.creadoPor))}</b><span>${esc(hace(a.creado))}</span>${a.fijado ? '<span class="etq azul">Fijado</span>' : ''}${conProyecto && p ? `<a href="#proyecto-${esc(a.proyecto)}" class="etq gris" style="text-decoration:none">${esc(p.nombre)}</a>` : ''}${a.hasta ? `<span>visible hasta ${esc(fCorta(a.hasta))}</span>` : ''}</div>
+    <div class="texto">${conMenciones(a.texto, a.menciones)}</div>
+    ${puede ? `<div class="acc"><button class="btn link" data-a="editar-aviso" data-id="${esc(a.id)}">Editar</button></div>` : ''}</article>`;
+}
+function seccionAvisos(pid, extra) {
+  const lst = avisosDe(pid), p = S.proyectos[pid];
+  const puede = pid ? p && esParticipante(p) : puedePublicarGeneral();
+  const mostrar = lst.slice(0, verTodosAvisos[pid || ''] ? 50 : 4);
+  return `<section class="tarjeta"><div class="sec-tit"><h2>${pid ? 'Avisos del proyecto' : 'Avisos'}</h2>${puede ? `<button class="btn sec peq" data-a="nuevo-aviso" data-v="${esc(pid || '')}">Publicar aviso</button>` : ''}</div>
+    ${mostrar.length ? mostrar.map(a => avisoHtml(a)).join('') : vacio(pid ? 'Sin avisos en este proyecto.' : 'No hay avisos por ahora.')}
+    ${lst.length > mostrar.length ? `<button class="btn link" data-a="todos-avisos" data-v="${esc(pid || '')}">Ver los ${lst.length} avisos</button>` : ''}
+    ${extra || ''}</section>`;
+}
+const verTodosAvisos = {};
+function fAviso(pid, a) {
+  a = a || {proyecto: pid || ''}; pid = a.proyecto || '';
+  const p = S.proyectos[pid], puedeFijar = pid ? p && puedeEditarProy(p) : esGestor() || rol() === 'coordinador';
+  abrirModal(a.id ? 'Editar aviso' : (pid ? `Aviso para ${p?.nombre || 'el proyecto'}` : 'Aviso para todo el equipo'), `<div class="campos">
+    ${campo('Aviso *', campoMencion('texto', a.texto, pid, 'Escribe el aviso. Usa @ para etiquetar: a esa persona le llega un correo.'), true)}
+    ${campo('Visible hasta (opcional)', inp('hasta', a.hasta, 'date'), false, 'Después de esa fecha deja de mostrarse.')}
+    ${puedeFijar ? `<div class="campo"><span>&nbsp;</span><label class="chip" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="fijado" ${a.fijado ? 'checked' : ''} style="width:18px;height:18px">Fijar arriba</label></div>` : ''}
+  </div>`, {
+    boton: a.id ? 'Guardar' : 'Publicar',
+    eliminar: a.id ? async () => { if (await borrar('avisos', a.id)) { cerrarModal(); toast('Aviso eliminado.'); } } : null,
+    enviar: async f => {
+      const texto = f.get('texto').trim(); if (!texto) return toast('Escribe el aviso.', true);
+      const menciones = mencionesDe(texto, pid);
+      const d = {...limpiar(a), proyecto: pid, texto, menciones, hasta: f.get('hasta') || '', fijado: puedeFijar ? f.get('fijado') === 'on' : !!a.fijado};
+      if (await guardar('avisos', a.id || nuevoId(), d)) { cerrarModal(); toast(menciones.length ? `Aviso publicado. Se notificó a ${menciones.length} persona${menciones.length > 1 ? 's' : ''}.` : 'Aviso publicado.'); }
+    }
+  });
+}
+
+/* ---------- comentarios en tareas y actividades ---------- */
+let HILO = null;
+const comentariosDe = (tipo, id) => lista('comentarios').filter(c => c.tipo === tipo && c.objeto === id).sort((a, b) => (a.creado || '').localeCompare(b.creado || ''));
+const botonHilo = (tipo, id) => { const n = comentariosDe(tipo, id).length; return `<button class="btn link" data-a="hilo" data-v="${tipo}" data-id="${esc(id)}">${n ? `Comentarios (${n})` : 'Comentar'}</button>`; };
+function hiloLista() {
+  const cs = comentariosDe(HILO.tipo, HILO.id);
+  return cs.length ? cs.map(c => `<div class="coment"><div class="meta"><b style="color:var(--texto)">${esc(nombre(c.creadoPor))}</b> · ${esc(hace(c.creado))}${c.creadoPor === ME || esGestor() ? ` · <button class="btn link" style="min-height:0;padding:0" data-a="borrar-coment" data-id="${esc(c.id)}">eliminar</button>` : ''}</div><div class="texto">${conMenciones(c.texto, c.menciones)}</div></div>`).join('') : '<p style="color:var(--texto-3)">Aún no hay comentarios. Usa @ para etiquetar a alguien del proyecto.</p>';
+}
+function refrescarHilo() { const el = document.getElementById('hilo-lista'); if (HILO && el) el.innerHTML = hiloLista(); }
+function abrirHilo(tipo, id) {
+  const o = S[tipo][id]; if (!o) return;
+  const p = S.proyectos[o.proyecto]; HILO = {tipo, id};
+  const quien = tipo === 'tareas' ? o.asignado : o.responsable;
+  abrirModal(o.titulo, `<p style="color:var(--texto-3);margin-top:-8px">${tipo === 'tareas' ? 'Tarea' : 'Actividad'} · ${esc(p?.nombre || '')} · ${tipo === 'tareas' ? 'asignada a' : 'a cargo de'} ${esc(nombre(quien))}${o.vence ? ' · vence ' + esc(fCorta(o.vence)) : o.fin ? ' · termina ' + esc(fCorta(o.fin)) : ''}</p>
+    <div class="hilo" id="hilo-lista">${hiloLista()}</div>
+    ${p && esParticipante(p) ? `<form id="f-coment" style="display:grid;gap:10px">${campoMencion('texto', '', o.proyecto, 'Escribe un comentario. Usa @ para etiquetar.')}<button class="btn" type="submit" style="justify-self:end">Comentar</button></form>` : ''}`);
+}
+const barra = (v, color) => `<div class="barra-fila" role="img" aria-label="${v}%"><div class="relleno" style="width:${v}%${color ? ';background:' + color : ''}"></div></div>`;
+function cardProyecto(p) {
+  const r = resumenProy(p);
+  const subs = lista('proyectos').filter(x => x.padre === p.id).length;
+  return `<a class="tarjeta pcard" href="#proyecto-${esc(p.id)}" style="border-top:4px solid ${colorDe(p.id)}">
+    <div class="fila"><span class="etq ${p.estado === 'En ejecución' ? 'verde' : p.estado === 'Finalizado' ? 'gris' : 'azul'}">${esc(p.estado || '')}</span><span>${esc(rolProyecto(p, ME))}</span></div>
+    <h3>${esc(p.nombre)}</h3>
+    <div class="meta">${esc(p.codigo || '')}${p.codigo ? ' · ' : ''}Coord.: ${esc(nombre(p.coordinador))}${subs ? ` · ${subs} subproyecto${subs > 1 ? 's' : ''}` : ''}</div>
+    <div class="fila"><span>Actividades completadas</span><b>${r.comp}/${r.acts.length}</b></div>${barra(r.avance, colorDe(p.id))}
+    <div class="fila"><span>Presupuesto ejecutado</span><b>${r.pctEjec}%</b></div>${barra(r.pctEjec)}
+    <div class="fila"><span>${r.enEjec} en ejecución · ${r.pendientes} tareas pendientes</span><span>Término ${esc(fCorta(r.fin))}</span></div>
+  </a>`;
+}
+function listaTareas(ts, conProyecto) {
+  if (!ts.length) return vacio('No hay tareas en esta vista.');
+  return `<ul class="lista">${ts.map(t => {
+    const p = S.proyectos[t.proyecto], venc = t.vence && !t.hecha && t.vence < hoy();
+    const puede = !SOLO_LECTURA && (t.asignado === ME || (p && esParticipante(p)));
+    return `<li><input type="checkbox" class="check" data-c="tarea" data-id="${esc(t.id)}" ${t.hecha ? 'checked' : ''} ${puede ? '' : 'disabled'} aria-label="Marcar como hecha">
+      <div class="cuerpo"><span class="${t.hecha ? 'hecha' : ''}">${esc(t.titulo)}</span>
+      <div class="sub">${conProyecto && p ? `<a href="#proyecto-${esc(t.proyecto)}">${esc(p.nombre)}</a> · ` : ''}${esc(nombre(t.asignado))}${t.actividad && S.actividades[t.actividad] ? ' · ' + esc(S.actividades[t.actividad].titulo) : ''}</div></div>
+      ${t.vence ? `<span class="etq ${venc ? 'rojo' : t.hecha ? 'gris' : 'azul'}">${venc ? 'Vencida ' : ''}${esc(fCorta(t.vence))}</span>` : ''}
+      <span style="display:flex;flex-wrap:wrap">${botonHilo('tareas', t.id)}${p && esParticipante(p) ? `<button class="btn link" data-a="editar-tarea" data-id="${esc(t.id)}" aria-label="Editar tarea">Editar</button>` : ''}</span>
+    </li>`;
+  }).join('')}</ul>`;
+}
+const eventoVisible = e => !e.proyecto || puedeVer(S.proyectos[e.proyecto]) || (e.participantes || []).includes(ME) || e.creadoPor === ME;
+const eventos = () => lista('eventos').filter(eventoVisible).sort((a, b) => (a.fecha + (a.ini || '')).localeCompare(b.fecha + (b.ini || '')));
+function listaEventos(evs) {
+  if (!evs.length) return vacio('No hay reuniones programadas.');
+  return `<ul class="lista">${evs.map(e => `<li style="cursor:pointer" data-a="ver-evento" data-id="${esc(e.id)}">
+    <span class="hora">${esc(e.ini || '—')}</span>
+    <div class="cuerpo"><b style="color:var(--azul-oscuro)">${esc(e.titulo)}</b>${e.importante ? ' <span class="etq rojo">Importante</span>' : ''}${e.externos ? ' <span class="etq amarillo">Externos</span>' : ''}<div class="sub">${esc(fDia(e.fecha))} · ${esc(e.modalidad || '')}${S.proyectos[e.proyecto] ? ' · ' + esc(S.proyectos[e.proyecto].nombre) : ''}</div></div>
+    <span class="avatar" style="width:12px;height:12px;background:${e.proyecto ? colorDe(e.proyecto) : '#64748b'}"></span></li>`).join('')}</ul>`;
+}
+function diasMes(y, m) {
+  const p = new Date(y, m, 1); const ini = (p.getDay() + 6) % 7; const d0 = new Date(y, m, 1 - ini);
+  return Array.from({length: 42}, (_, i) => { const d = new Date(d0); d.setDate(d0.getDate() + i); return {iso: isoLocal(d), n: d.getDate(), fuera: d.getMonth() !== m}; });
+}
+const NOM_DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+const nomMes = (y, m) => cap(new Date(y, m, 1).toLocaleDateString('es-CL', {month:'long', year:'numeric'}));
+function miniCal() {
+  const ds = diasMes(calMes.y, calMes.m), con = new Set(eventos().map(e => e.fecha)), W = semanal();
+  if (W.activa) ds.forEach(d => { if (aFecha(d.iso).getDay() === W.dia) con.add(d.iso); });
+  return `<div class="cal-nav" style="justify-content:space-between;margin-bottom:6px"><button class="btn link" data-a="mes" data-v="-1" aria-label="Mes anterior">‹</button><b>${esc(nomMes(calMes.y, calMes.m))}</b><button class="btn link" data-a="mes" data-v="1" aria-label="Mes siguiente">›</button></div>
+  <div class="mini">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(d => `<b>${d}</b>`).join('')}${ds.map(d => `<button class="${d.fuera ? 'fuera' : ''} ${d.iso === hoy() ? 'hoy' : ''} ${con.has(d.iso) ? 'con' : ''}" data-a="ir-dia" data-v="${d.iso}" aria-label="${esc(fCorta(d.iso))}">${d.n}</button>`).join('')}</div>`;
+}
+
+/* ======================= vistas ======================= */
+function vInicio() {
+  const m = yo();
+  const ps = esGestor() && !proyectosDe(ME).length ? lista('proyectos').filter(p => !p.padre) : proyectosDe(ME);
+  const ts = lista('tareas').filter(t => t.asignado === ME && !t.hecha).sort((a, b) => (a.vence || '9').localeCompare(b.vence || '9'));
+  const prox = eventos().filter(e => e.fecha >= hoy()).slice(0, 5);
+  const cfg = S.config.general || {};
+  const enlaces = [...ENLACES_FIJOS, ...(cfg.enlaces || []).filter(e => okUrl(e.url)).map(e => ({...e, nota: (e.url.split('/')[2] || '')}))];
+  const equipo = lista('miembros').filter(x => x.id !== ME && x.activo !== false).sort((a, b) => a.nombre.localeCompare(b.nombre));
+  const est = estadoHoy(m);
+  return `<div class="cabecera">
+    <div><p class="migas">${esc(fLarga(hoy()))}</p><h1>Hola, ${esc((m.nombre || '').split(' ')[0])}</h1></div>
+    <div class="estado"><span title="Según tu horario: ${esc((ESTADOS[segunHorario(m)] || ESTADOS[''])[1])}">Hoy${m.modalidadFecha === hoy() && m.modalidad ? ' (cambiado solo por hoy)' : ''}</span>
+      <div class="chips">${[['ministerio', 'En el ministerio'], ['online', 'Online'], ['libre', 'No trabajo']].map(([v, t]) => `<button class="chip ${est === v ? 'sel' : ''}" data-a="modalidad" data-v="${v}" aria-pressed="${est === v}">${t}</button>`).join('')}</div>
+      <button class="btn sec peq" data-a="vacaciones" ${SOLO_LECTURA ? 'disabled' : ''}>${enVacaciones(m) ? 'De vacaciones hasta ' + esc(fCorta(m.vacHasta)) : m.vacDesde && m.vacDesde > hoy() ? 'Vacaciones desde ' + esc(fCorta(m.vacDesde)) : 'Registrar vacaciones'}</button>
+    </div></div>
+  <div class="rejilla">
+    <div class="col">
+      ${seccionAvisos('', (() => { const mis = new Set(proyectosDe(ME).map(p => p.id)); const ap = lista('avisos').filter(a => a.proyecto && (mis.has(a.proyecto) || esGestor()) && (!a.hasta || a.hasta >= hoy())).sort((a, b) => (b.creado || '').localeCompare(a.creado || '')).slice(0, 3); return ap.length ? `<h3 style="margin:18px 0 0">De tus proyectos</h3>${ap.map(a => avisoHtml(a, true)).join('')}` : ''; })())}
+      <section><div class="sec-tit"><h2>${esGestor() && !proyectosDe(ME).length ? 'Proyectos del departamento' : 'Mis proyectos'}</h2><a href="#proyectos">Ver todos los proyectos</a></div>
+        <div class="cards">${ps.map(cardProyecto).join('') || vacio(esGestor() ? 'Aún no hay proyectos. Crea el primero desde «Proyectos».' : 'Aún no estás asignado/a a ningún proyecto. La jefatura o el administrador te agregarán.')}</div></section>
+      <section class="tarjeta"><div class="sec-tit"><h2>Mis tareas pendientes</h2><span class="etq ${ts.some(t => t.vence && t.vence < hoy()) ? 'rojo' : 'azul'}">${ts.length}</span></div>${listaTareas(ts, true)}</section>
+    </div>
+    <aside class="col">
+      ${tarjetaSemanal()}
+      <section class="tarjeta">${miniCal()}<div class="sec-tit" style="margin-top:14px"><h3 style="margin:0">Próximas reuniones</h3><a href="#calendario">Calendario</a></div>${listaEventos(prox)}
+        ${SOLO_LECTURA ? '' : '<button class="btn sec" style="width:100%;margin-top:10px" data-a="nuevo-evento">Registrar reunión</button>'}</section>
+      <section class="tarjeta"><h3>Directorio de contactos</h3><p class="sub" style="color:var(--texto-3)">${lista('contactos').length} contactos de ${new Set(lista('contactos').map(c => c.institucion)).size} instituciones.</p>
+        <a class="btn" style="width:100%" href="#directorio">Abrir directorio</a></section>
+      <section class="tarjeta enlaces"><div class="sec-tit"><h3 style="margin:0">Enlaces útiles</h3>${esAdmin() ? '<button class="btn link" data-a="nuevo-enlace">Agregar</button>' : ''}</div>
+        ${enlaces.map(e => `<a href="${esc(e.url)}" target="_blank" rel="noopener"><span>${esc(e.nombre)}</span><small>${esc(e.nota)}</small></a>`).join('')}</section>
+      <section class="tarjeta"><div class="sec-tit"><h3 style="margin:0">Equipo hoy</h3><a href="#equipo">Ver equipo</a></div>
+        <ul class="lista">${equipo.map(x => `<li style="cursor:pointer;align-items:center" data-a="ver-miembro" data-id="${esc(x.id)}">${avatar(x.nombre, x.id)}<div class="cuerpo">${esc(x.nombre)}<div class="sub">${esc(x.institucion || '')}</div></div>${etqEstado(x)}</li>`).join('') || '<li>Aún no hay más personas registradas.</li>'}</ul></section>
+    </aside>
+  </div>`;
+}
+function vProyectos() {
+  let ps = visibles();
+  if (!proyFiltro) proyFiltro = esGestor() ? 'todos' : 'mios';
+  if (proyFiltro === 'mios') ps = ps.filter(p => involucrado(p, ME) || (S.proyectos[p.padre] && involucrado(S.proyectos[p.padre], ME)));
+  const raiz = ps.filter(p => !p.padre || !ps.some(x => x.id === p.padre)).sort((a, b) => a.nombre.localeCompare(b.nombre));
+  const filas = [];
+  const fila = (p, nivel) => { const r = resumenProy(p); filas.push(`<tr>
+    <td><a href="#proyecto-${esc(p.id)}" style="font-weight:${nivel ? 400 : 700};padding-left:${nivel * 18}px;display:inline-block">${nivel ? '↳ ' : ''}${esc(p.nombre)}</a><div style="font-size:13px;color:var(--texto-3);padding-left:${nivel * 18}px">${esc(p.codigo || '')} ${p.fuente ? '· ' + esc(p.fuente) : ''}</div></td>
+    <td>${esc(nombre(p.coordinador))}${(p.subrogantes || []).length ? `<div style="font-size:13px;color:var(--texto-3)">Subr.: ${(p.subrogantes || []).map(nombre).map(esc).join(', ')}</div>` : ''}</td>
+    <td class="num">${esc(dinero(p.monto, p.moneda))}</td>
+    <td class="num">${esc(fCorta(p.inicio))}<div style="font-size:13px;color:var(--texto-3)">${esc(p.duracion)} meses</div></td>
+    <td><span class="etq ${p.estado === 'En ejecución' ? 'verde' : p.estado === 'Finalizado' ? 'gris' : 'azul'}">${esc(p.estado)}</span></td>
+    <td style="min-width:120px">${r.avance}% actividades${barra(r.avance)}<span style="font-size:13px">${r.pctEjec}% ejecutado</span></td></tr>`);
+    ps.filter(x => x.padre === p.id).sort((a, b) => a.nombre.localeCompare(b.nombre)).forEach(x => fila(x, nivel + 1)); };
+  raiz.forEach(p => fila(p, 0));
+  return `<div class="cabecera"><div><p class="migas"><a href="#inicio">Inicio</a> / Proyectos</p><h1>Proyectos</h1></div>
+    <div class="acciones">${esGestor() && !SOLO_LECTURA ? '<button class="btn" data-a="nuevo-proyecto">Nuevo proyecto</button>' : ''}</div></div>
+    <div class="chips" style="margin-bottom:16px"><button class="chip ${proyFiltro === 'mios' ? 'sel' : ''}" data-a="proy-filtro" data-v="mios">Mis proyectos</button><button class="chip ${proyFiltro === 'todos' ? 'sel' : ''}" data-a="proy-filtro" data-v="todos">${esGestor() ? 'Todos los proyectos' : 'Todos los que puedo ver'}</button></div>
+    ${filas.length ? `<div class="scroll"><table class="tabla stack"><thead><tr><th>Proyecto</th><th>Coordinación</th><th class="num">Monto</th><th class="num">Inicio y duración</th><th>Estado</th><th>Avance</th></tr></thead><tbody>${filas.join('')}</tbody></table></div>` : vacio(esGestor() ? 'Aún no hay proyectos. Usa «Nuevo proyecto» para crear el primero con su ficha.' : 'No tienes proyectos asignados todavía.')}
+    ${!esGestor() ? '<p style="font-size:14px;color:var(--texto-3);margin-top:12px">Solo la jefatura y el administrador pueden crear proyectos.</p>' : ''}`;
+}
+function vProyecto(id) {
+  const p = S.proyectos[id] ? {id, ...S.proyectos[id]} : null;
+  if (!p) return `<h1>Proyecto no encontrado</h1>${vacio('Puede que haya sido eliminado. <a href="#proyectos">Volver a proyectos</a>')}`;
+  if (!puedeVer(p)) return `<h1>${esc(p.nombre)}</h1>${vacio('No formas parte de este proyecto. Pide a su coordinación que te agregue.')}`;
+  const r = resumenProy(p), padre = S.proyectos[p.padre], editar = puedeEditarProy(p), part = esParticipante(p);
+  const subs = lista('proyectos').filter(x => x.padre === id);
+  const restantes = r.fin ? diasEntre(hoy(), r.fin) : null;
+  const TABS = [['resumen', 'Resumen'], ['ficha', 'Ficha'], ['actividades', 'Actividades'], ['tareas', 'Tareas'], ['presupuesto', 'Presupuesto'], ['repositorio', 'Repositorio'], ['reuniones', 'Reuniones'], ['equipo', 'Equipo']];
+  let cuerpo = '';
+  const kanban = () => `<div class="kanban">${Object.entries(EST_ACT).map(([k, t]) => { const as = r.acts.filter(a => (a.estado || 'planificada') === k).sort((a, b) => (a.fin || '9').localeCompare(b.fin || '9'));
+    return `<div class="colk"><h3><span>${t}</span><span class="etq ${k === 'ejecucion' ? 'verde' : k === 'completada' ? 'gris' : 'azul'}">${as.length}</span></h3>${as.map(a => { const nt = r.tareas.filter(x => x.actividad === a.id); return `<div class="acard"><b>${esc(a.titulo)}</b>
+      ${a.descripcion ? `<span style="font-size:14px">${esc(a.descripcion)}</span>` : ''}
+      <span style="font-size:13px;color:var(--texto-3)">${esc(nombre(a.responsable))} · ${esc(fCorta(a.inicio))} → ${esc(fCorta(a.fin))}</span>
+      ${nt.length ? `<span style="font-size:13px">${nt.filter(x => x.hecha).length}/${nt.length} tareas hechas</span>` : ''}
+      <span>${botonHilo('actividades', a.id)}</span>
+      ${part ? `<div class="pie-a"><span>${k !== 'planificada' ? `<button class="btn link" data-a="mover-act" data-id="${esc(a.id)}" data-v="${k === 'completada' ? 'ejecucion' : 'planificada'}">← ${k === 'completada' ? 'Reabrir' : 'Planificada'}</button>` : ''}${k !== 'completada' ? `<button class="btn link" data-a="mover-act" data-id="${esc(a.id)}" data-v="${k === 'planificada' ? 'ejecucion' : 'completada'}">${k === 'planificada' ? 'Iniciar' : 'Completar'} →</button>` : ''}</span>
+        <span><button class="btn link" data-a="nueva-tarea" data-v="${esc(a.id)}">+ Tarea</button><button class="btn link" data-a="editar-act" data-id="${esc(a.id)}">Editar</button></span></div>` : ''}</div>`; }).join('') || '<span style="font-size:14px;color:var(--texto-3);padding:4px">Sin actividades</span>'}</div>`; }).join('')}</div>`;
+  const fichaHtml = () => `<dl class="ficha">
+    <dt>Objetivo</dt><dd style="white-space:pre-wrap">${esc(p.descripcion || '—')}</dd>
+    <dt>Código</dt><dd>${esc(p.codigo || '—')}</dd>
+    <dt>Fuente de financiamiento</dt><dd>${esc(p.fuente || '—')}</dd>
+    <dt>Agencia / contraparte</dt><dd>${esc(p.agencia || '—')}</dd>
+    <dt>Coordinación</dt><dd><a href="#" data-a="ver-miembro" data-id="${esc(p.coordinador)}">${esc(nombre(p.coordinador))}</a></dd>
+    <dt>Subrogantes</dt><dd>${(p.subrogantes || []).map((u, i) => `${i + 1}. <a href="#" data-a="ver-miembro" data-id="${esc(u)}">${esc(nombre(u))}</a>`).join('<br>') || '—'}</dd>
+    <dt>Monto total</dt><dd><b>${esc(dinero(p.monto, p.moneda))}</b></dd>
+    <dt>Duración</dt><dd>${esc(p.duracion)} meses · ${esc(fCorta(p.inicio))} al ${esc(fCorta(r.fin))}</dd>
+    <dt>Estado</dt><dd>${esc(p.estado)}</dd>
+    ${padre ? `<dt>Proyecto padre</dt><dd><a href="#proyecto-${esc(p.padre)}">${esc(padre.nombre)}</a></dd>` : ''}
+    <dt>Subproyectos</dt><dd>${subs.map(s => `<a href="#proyecto-${esc(s.id)}">${esc(s.nombre)}</a> · ${esc(dinero(s.monto, s.moneda))} · coord. ${esc(nombre(s.coordinador))}`).join('<br>') || '—'}</dd>
+  </dl>`;
+  if (tabProy === 'resumen') {
+    const enEj = r.acts.filter(a => a.estado === 'ejecucion');
+    const tsP = r.tareas.filter(t => !t.hecha).sort((a, b) => (a.vence || '9').localeCompare(b.vence || '9')).slice(0, 6);
+    cuerpo = `<div class="rejilla"><div class="col">
+      ${seccionAvisos(id)}
+      <section class="tarjeta"><div class="sec-tit"><h2>Actividades en ejecución</h2>${part ? '<button class="btn sec peq" data-a="nueva-act">Nueva actividad</button>' : ''}</div>
+        ${enEj.length ? `<ul class="lista">${enEj.map(a => `<li><div class="cuerpo"><b>${esc(a.titulo)}</b><div class="sub">${esc(nombre(a.responsable))} · termina ${esc(fCorta(a.fin))}</div></div>${a.fin && a.fin < hoy() ? '<span class="etq rojo">Atrasada</span>' : '<span class="etq verde">En curso</span>'}</li>`).join('')}</ul>` : vacio('No hay actividades en ejecución.')}</section>
+      <section class="tarjeta"><div class="sec-tit"><h2>Próximas tareas</h2>${part ? '<button class="btn sec peq" data-a="nueva-tarea">Asignar tarea</button>' : ''}</div>${listaTareas(tsP)}</section>
+    </div><aside class="col">
+      <section class="tarjeta"><h3>Presupuesto</h3><div class="fila"><span>Ejecutado</span><b>${esc(dinero(r.ejec, p.moneda))}</b></div>${barra(r.pctEjec)}<div class="fila" style="margin-top:6px"><span>${r.pctEjec}% de ${esc(dinero(p.monto, p.moneda))}</span><button class="btn link" data-a="tab" data-v="presupuesto">Detalle</button></div></section>
+      <section class="tarjeta"><h3>Próximas reuniones</h3>${listaEventos(eventos().filter(e => e.proyecto === id && e.fecha >= hoy()).slice(0, 4))}</section>
+      <section class="tarjeta enlaces"><div class="sec-tit"><h3 style="margin:0">Repositorio</h3><button class="btn link" data-a="tab" data-v="repositorio">Ver todo</button></div>
+        ${lista('carpetas').filter(c => c.proyecto === id && okUrl(c.url)).sort((a, b) => (b.principal ? 1 : 0) - (a.principal ? 1 : 0)).slice(0, 3).map(c => `<a href="${esc(c.url)}" target="_blank" rel="noopener"><span>${c.principal ? '★ ' : ''}${esc(c.nombre)}</span><small>${esc(c.sistema || '')}${c.acceso === 'invitados' ? ' · pedir acceso' : ''}</small></a>`).join('')}
+        ${lista('archivos').filter(a => a.proyecto === id).sort((a, b) => (b.creado || '').localeCompare(a.creado || '')).slice(0, 3).map(a => `<a href="#" data-a="abrir-archivo" data-id="${esc(a.id)}"><span>${esc(a.nombre)}</span><small>${esc(tamano(a.tamano || 0))}</small></a>`).join('') || ''}
+        ${!lista('carpetas').some(c => c.proyecto === id) && !lista('archivos').some(a => a.proyecto === id) ? '<p style="color:var(--texto-3)">Sin documentos todavía.</p>' : ''}</section>
+    </aside></div>`;
+  } else if (tabProy === 'ficha') {
+    cuerpo = `<section class="tarjeta"><div class="sec-tit"><h2>Ficha del proyecto</h2>${editar ? '<button class="btn sec peq" data-a="editar-proyecto">Editar ficha</button>' : ''}</div>${fichaHtml()}</section>`;
+  } else if (tabProy === 'actividades') {
+    cuerpo = `<div class="sec-tit"><h2>Actividades</h2>${part ? '<button class="btn" data-a="nueva-act">Nueva actividad</button>' : ''}</div>${kanban()}`;
+  } else if (tabProy === 'tareas') {
+    let ts = r.tareas; if (tareasFiltro === 'pendientes') ts = ts.filter(t => !t.hecha); if (tareasFiltro === 'mias') ts = ts.filter(t => t.asignado === ME);
+    ts = ts.sort((a, b) => (a.hecha - b.hecha) || (a.vence || '9').localeCompare(b.vence || '9'));
+    cuerpo = `<div class="sec-tit"><h2>Tareas</h2>${part ? '<button class="btn" data-a="nueva-tarea">Asignar tarea</button>' : ''}</div>
+      <div class="chips" style="margin-bottom:12px">${[['pendientes', 'Pendientes'], ['mias', 'Asignadas a mí'], ['todas', 'Todas']].map(([k, t]) => `<button class="chip ${tareasFiltro === k ? 'sel' : ''}" data-a="tareas-filtro" data-v="${k}">${t}</button>`).join('')}</div>
+      <section class="tarjeta">${listaTareas(ts)}</section>`;
+  } else if (tabProy === 'presupuesto') {
+    const parts = r.parts.sort((a, b) => a.partida.localeCompare(b.partida));
+    const dif = (+p.monto || 0) - r.asig;
+    cuerpo = `<div class="sec-tit"><h2>Presupuesto</h2>${editar ? '<button class="btn" data-a="nueva-partida">Nueva partida</button>' : ''}</div>
+      ${parts.length ? `<div class="scroll"><table class="tabla stack"><thead><tr><th>Partida</th><th class="num">Asignado</th><th class="num">Ejecutado</th><th>Ejecución</th><th class="num">Saldo</th><th></th></tr></thead><tbody>
+      ${parts.map(x => { const v = pct(x.ejecutado, x.asignado); return `<tr><td><b>${esc(x.partida)}</b>${x.nota ? `<div style="font-size:13px;color:var(--texto-3)">${esc(x.nota)}</div>` : ''}</td><td class="num">${esc(dinero(x.asignado, p.moneda))}</td><td class="num">${esc(dinero(x.ejecutado, p.moneda))}</td><td style="min-width:120px">${barra(v, v >= 100 ? 'var(--rojo)' : '')}<span style="font-size:13px">${v}%</span></td><td class="num">${esc(dinero((+x.asignado || 0) - (+x.ejecutado || 0), p.moneda))}</td><td>${editar ? `<button class="btn link" data-a="editar-partida" data-id="${esc(x.id)}">Editar</button>` : ''}</td></tr>`; }).join('')}
+      <tr><td><b>Total</b></td><td class="num"><b>${esc(dinero(r.asig, p.moneda))}</b></td><td class="num"><b>${esc(dinero(r.ejec, p.moneda))}</b></td><td><b>${pct(r.ejec, r.asig)}%</b></td><td class="num"><b>${esc(dinero(r.asig - r.ejec, p.moneda))}</b></td><td></td></tr></tbody></table></div>
+      ${dif !== 0 ? `<p class="msg info">El monto del proyecto es ${esc(dinero(p.monto, p.moneda))}; las partidas suman ${esc(dinero(r.asig, p.moneda))} (${dif > 0 ? 'quedan ' + esc(dinero(dif, p.moneda)) + ' por asignar' : 'exceden el monto en ' + esc(dinero(-dif, p.moneda))}).</p>` : ''}`
+      : vacio('Aún no hay partidas. ' + (editar ? 'Agrega la primera para seguir la ejecución.' : 'La coordinación del proyecto las registrará.'))}`;
+  } else if (tabProy === 'repositorio') {
+    const cs = lista('carpetas').filter(c => c.proyecto === id).sort((a, b) => (b.principal ? 1 : 0) - (a.principal ? 1 : 0) || a.nombre.localeCompare(b.nombre));
+    const as = lista('archivos').filter(a => a.proyecto === id).sort((a, b) => (b.creado || '').localeCompare(a.creado || ''));
+    const aviso = c => { const [col, t] = ACCESO_ETQ[c.acceso] || ['gris', 'Acceso no indicado'];
+      return `<span class="etq ${col}">${t}</span>${c.acceso === 'invitados' || c.acceso === 'fao' || c.acceso === 'mma' ? `<span style="font-size:13px;color:var(--texto-2)">${c.pedirA && S.miembros[c.pedirA] ? `Si no puedes abrirlo, pide acceso a <a href="#" data-a="ver-miembro" data-id="${esc(c.pedirA)}">${esc(nombre(c.pedirA))}</a>${S.miembros[c.pedirA].email ? ` (${esc(S.miembros[c.pedirA].email)})` : ''}.` : 'Si no puedes abrirlo, pide acceso a quien lo agregó.'}</span>` : ''}`; };
+    cuerpo = `<div class="sec-tit"><h2>Archivos compartidos</h2>${part ? '<button class="btn" data-a="subir-archivo">Subir archivos</button>' : ''}</div>
+      <p style="color:var(--texto-3);font-size:15px">Guardados en la plataforma: cualquiera del proyecto los abre con su usuario, sin importar qué sistema use. Para versiones finales y documentos que no se editan en vivo.</p>
+      ${as.length ? `<div class="scroll"><table class="tabla stack"><thead><tr><th>Archivo</th><th>Subido por</th><th class="num">Tamaño</th><th></th></tr></thead><tbody>${as.map(a => `<tr>
+        <td><span class="etq gris" style="margin-right:6px">${ICONO(a.nombre)}</span><a href="#" data-a="abrir-archivo" data-id="${esc(a.id)}"><b>${esc(a.nombre)}</b></a>${a.descripcion ? `<div style="font-size:13px;color:var(--texto-3)">${esc(a.descripcion)}</div>` : ''}</td>
+        <td>${esc(nombre(a.creadoPor))}<div style="font-size:13px;color:var(--texto-3)">${esc(fCorta((a.creado || '').slice(0, 10)))}</div></td>
+        <td class="num">${esc(tamano(a.tamano || 0))}</td>
+        <td style="white-space:nowrap"><button class="btn link" data-a="abrir-archivo" data-v="descargar" data-id="${esc(a.id)}">Descargar</button>${a.creadoPor === ME || editar ? `<button class="btn link" data-a="borrar-archivo" data-id="${esc(a.id)}">Eliminar</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : vacio('Aún no hay archivos subidos.')}
+      <div class="sec-tit" style="margin-top:32px"><h2>Carpetas en otros sistemas</h2>${part ? '<button class="btn sec" data-a="nueva-carpeta">Enlazar carpeta o documento</button>' : ''}</div>
+      <p style="color:var(--texto-3);font-size:15px">Documentos que se editan en vivo, en el sistema de cada institución (SharePoint, Teams MMA o FAO, Google Drive, Cero Papel). Cada enlace indica quién puede abrirlo y a quién pedir acceso.</p>
+      ${cs.length ? `<div class="cards">${cs.map(c => `<div class="tarjeta contacto" ${c.principal ? 'style="border:2px solid var(--azul)"' : ''}>
+        <div class="chips">${c.principal ? '<span class="etq azul">Espacio principal</span>' : ''}<span class="etq gris">${esc(c.sistema || 'Otro')}</span></div>
+        <h3 style="margin:0">${esc(c.nombre)}</h3>${c.descripcion ? `<span style="font-size:14px">${esc(c.descripcion)}</span>` : ''}
+        ${aviso(c)}
+        <span style="font-size:13px;color:var(--texto-3)">Agregado por ${esc(nombre(c.creadoPor))} · ${esc(fCorta(c.fecha))}</span>
+        <div class="fila">${okUrl(c.url) ? `<a class="btn peq" href="${esc(c.url)}" target="_blank" rel="noopener">Abrir</a>` : '<span>Enlace no válido</span>'}${c.creadoPor === ME || editar ? `<button class="btn link" data-a="editar-carpeta" data-id="${esc(c.id)}">Editar</button>` : ''}</div></div>`).join('')}</div>` : vacio('Aún no hay carpetas enlazadas.')}`;
+  } else if (tabProy === 'reuniones') {
+    const evs = eventos().filter(e => e.proyecto === id);
+    cuerpo = `<div class="sec-tit"><h2>Reuniones del proyecto</h2>${SOLO_LECTURA ? '' : '<button class="btn" data-a="nuevo-evento" data-v="' + esc(id) + '">Registrar reunión</button>'}</div>
+      <div class="rejilla"><section class="tarjeta"><h3>Próximas</h3>${listaEventos(evs.filter(e => e.fecha >= hoy()))}</section><section class="tarjeta"><h3>Anteriores</h3>${listaEventos(evs.filter(e => e.fecha < hoy()).reverse().slice(0, 10))}</section></div>`;
+  } else if (tabProy === 'equipo') {
+    const gente = [p.coordinador, ...(p.subrogantes || []), ...(p.miembros || [])].filter((v, i, s) => v && s.indexOf(v) === i);
+    cuerpo = `<div class="sec-tit"><h2>Equipo del proyecto</h2>${editar ? '<button class="btn sec peq" data-a="editar-proyecto">Editar equipo</button>' : ''}</div>
+      <div class="scroll"><table class="tabla stack"><thead><tr><th>Persona</th><th>Rol en el proyecto</th><th>Institución</th><th>Estado hoy</th><th>Tareas pendientes</th></tr></thead><tbody>
+      ${gente.map(u => { const m = S.miembros[u] || {}; return `<tr><td><a href="#" data-a="ver-miembro" data-id="${esc(u)}">${esc(nombre(u))}</a></td><td>${esc(rolProyecto(p, u))}</td><td>${esc(m.institucion || '—')}</td><td>${etqEstado(m)}</td><td class="num">${r.tareas.filter(t => t.asignado === u && !t.hecha).length}</td></tr>`; }).join('')}</tbody></table></div>`;
+  }
+  return `<p class="migas"><a href="#inicio">Inicio</a> / <a href="#proyectos">Proyectos</a>${padre ? ` / <a href="#proyecto-${esc(p.padre)}">${esc(padre.nombre)}</a>` : ''}</p>
+  <div class="cabecera"><div><h1>${esc(p.nombre)}</h1><div class="chips"><span class="etq ${p.estado === 'En ejecución' ? 'verde' : 'azul'}">${esc(p.estado)}</span>${p.codigo ? `<span class="etq gris">${esc(p.codigo)}</span>` : ''}<span class="etq gris">Tu rol: ${esc(rolProyecto(p, ME))}</span></div></div>
+    <div class="acciones">${editar ? '<button class="btn sec" data-a="editar-proyecto">Editar ficha</button>' : ''}${esGestor() && !p.padre && !SOLO_LECTURA ? '<button class="btn sec" data-a="nuevo-sub">Nuevo subproyecto</button>' : ''}</div></div>
+  <div class="kpis">
+    <div class="kpi"><div class="et">Monto del proyecto</div><div class="valor">${esc(dinero(p.monto, p.moneda))}</div><div class="sub">${esc(p.fuente || '')}</div></div>
+    <div class="kpi"><div class="et">Presupuesto ejecutado</div><div class="valor">${r.pctEjec}%</div><div class="sub">${esc(dinero(r.ejec, p.moneda))}</div></div>
+    <div class="kpi"><div class="et">Actividades en ejecución</div><div class="valor">${r.enEjec}</div><div class="sub">${r.comp} de ${r.acts.length} completadas</div></div>
+    <div class="kpi"><div class="et">Tareas pendientes</div><div class="valor">${r.pendientes}</div><div class="sub">${r.tareas.filter(t => !t.hecha && t.vence && t.vence < hoy()).length} vencidas</div></div>
+    <div class="kpi"><div class="et">Plazo</div><div class="valor">${restantes == null ? '—' : restantes >= 0 ? restantes + ' días' : 'Vencido'}</div><div class="sub">Término ${esc(fCorta(r.fin))}</div></div>
+  </div>
+  <div class="pestanas" role="tablist">${TABS.map(([k, t]) => `<button role="tab" class="${tabProy === k ? 'activo' : ''}" aria-selected="${tabProy === k}" data-a="tab" data-v="${k}">${t}</button>`).join('')}</div>
+  ${cuerpo}`;
+}
+function vCalendario() {
+  let evs = eventos();
+  if (calFiltro === 'mias') evs = evs.filter(e => (e.participantes || []).includes(ME) || e.creadoPor === ME);
+  else if (calFiltro === 'externos') evs = evs.filter(e => e.externos);
+  else if (calFiltro === 'importantes') evs = evs.filter(e => e.importante);
+  else if (calFiltro !== 'todas') evs = evs.filter(e => e.proyecto === calFiltro);
+  const ds = diasMes(calMes.y, calMes.m), W = semanal(), verW = W.activa && ['todas', 'mias', 'importantes'].includes(calFiltro);
+  const vacs = lista('miembros').filter(m => m.vacDesde);
+  const hitos = ['mias', 'externos', 'importantes'].includes(calFiltro) ? [] : lista('actividades').filter(a => a.fin && puedeVer(S.proyectos[a.proyecto]) && (calFiltro === 'todas' || a.proyecto === calFiltro));
+  const delMes = evs.filter(e => e.fecha.startsWith(`${calMes.y}-${String(calMes.m + 1).padStart(2, '0')}`));
+  return `<div class="cabecera"><div><p class="migas"><a href="#inicio">Inicio</a> / Calendario</p><h1>Calendario compartido</h1></div>
+    <div class="acciones"><button class="btn" data-a="nuevo-evento">Registrar reunión</button></div></div>
+  <p style="color:var(--texto-3);margin-top:-4px">Reuniones con actores externos o importantes para el equipo. Cada una se agenda en el sistema de quien la organiza y aquí se registra con su enlace.</p>
+  <div class="filtros" style="align-items:center;justify-content:space-between">
+    <div class="cal-nav"><button class="btn sec peq" data-a="mes" data-v="-1" aria-label="Mes anterior">‹</button><h2>${esc(nomMes(calMes.y, calMes.m))}</h2><button class="btn sec peq" data-a="mes" data-v="1" aria-label="Mes siguiente">›</button><button class="btn link" data-a="mes" data-v="0">Hoy</button></div>
+    <select data-c="cal-filtro" aria-label="Filtrar calendario">${[['todas', 'Todas las reuniones'], ['externos', 'Con actores externos'], ['importantes', 'Importantes'], ['mias', 'Solo donde participo'], ...visibles().map(p => [p.id, p.nombre])].map(([k, t]) => `<option value="${esc(k)}" ${calFiltro === k ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
+  </div>
+  <div class="cal">${NOM_DIAS.map(d => `<div class="cab">${d}</div>`).join('')}${ds.map(d => {
+    const de = evs.filter(e => e.fecha === d.iso), dv = vacs.filter(m => m.vacDesde <= d.iso && d.iso <= (m.vacHasta || m.vacDesde)), dh = hitos.filter(a => a.fin === d.iso);
+    return `<div class="dia ${d.fuera ? 'fuera' : ''} ${d.iso === hoy() ? 'hoy' : ''}" data-a="dia" data-v="${d.iso}" role="button" tabindex="0" aria-label="${esc(fCorta(d.iso))}, ${de.length} reuniones"><span class="n">${d.n}</span>
+      ${de.map(e => `<span class="ev" style="border-left-color:${e.proyecto ? colorDe(e.proyecto) : '#64748b'}" data-a="ver-evento" data-id="${esc(e.id)}" title="${esc(e.titulo)}">${e.importante ? '★ ' : ''}${esc(e.ini || '')} ${esc(e.titulo)}</span>`).join('')}
+      ${dh.map(a => `<span class="ev hito" title="Término de actividad: ${esc(a.titulo)}">◆ ${esc(a.titulo)}</span>`).join('')}
+      ${verW && aFecha(d.iso).getDay() === W.dia ? `<span class="ev" style="border-left-color:var(--azul-oscuro);background:#E8EEF6" data-a="ver-semanal" title="${esc(W.titulo)}">${esc(W.ini)} ${esc(W.titulo)}</span>` : ''}
+      ${dv.map(m => `<span class="ev vac" title="${esc(m.nombre)} de vacaciones">${esc((m.nombre || '').split(' ')[0])} · vacaciones</span>`).join('')}
+      <span class="puntos">${de.map(() => '<i></i>').join('')}${dv.map(() => '<i style="background:#BF360C"></i>').join('')}</span></div>`;
+  }).join('')}</div>
+  <p style="font-size:13px;color:var(--texto-3);margin-top:8px">Reuniones en color por proyecto · ★ importante · ◆ término de actividades · en naranjo, vacaciones del equipo. Haz clic en un día para registrar una reunión.</p>
+  <section class="tarjeta" style="margin-top:20px"><h2 style="margin-bottom:8px">Reuniones de ${esc(nomMes(calMes.y, calMes.m))}</h2>${listaEventos(delMes)}</section>`;
+}
+function dirResultados() {
+  const q = dirTexto.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const cs = lista('contactos').filter(c => (!q || norm([c.nombre, c.cargo, c.institucion, c.email, c.notas, c.pais].join(' ')).includes(q)) && (!dirInst || c.institucion === dirInst) && (!dirProy || (c.proyectos || []).includes(dirProy))).sort((a, b) => a.nombre.localeCompare(b.nombre));
+  if (!cs.length) return vacio(lista('contactos').length ? 'Ningún contacto coincide con la búsqueda.' : 'El directorio está vacío. Agrega el primer contacto.');
+  return `<p style="font-size:14px;color:var(--texto-3)">${cs.length} contacto${cs.length > 1 ? 's' : ''}</p><div class="cards">${cs.map(c => `<article class="tarjeta contacto">
+    <div class="persona">${avatar(c.nombre, c.institucion)}<div><h3 style="margin:0">${esc(c.nombre)}</h3><span style="font-size:14px;color:var(--texto-3)">${esc(c.cargo || '')}</span></div></div>
+    <div><span class="etq azul">${esc(c.institucion)}</span>${c.pais && c.pais !== 'Chile' ? ` <span class="etq gris">${esc(c.pais)}</span>` : ''}</div>
+    <div class="datos">${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}${c.tel ? `<span>${esc(c.tel)}</span>` : ''}</div>
+    ${(c.proyectos || []).filter(x => S.proyectos[x]).length ? `<div style="font-size:13px">${(c.proyectos || []).filter(x => S.proyectos[x]).map(x => `<a href="#proyecto-${esc(x)}">${esc(S.proyectos[x].nombre)}</a>`).join(' · ')}</div>` : ''}
+    ${c.notas ? `<p style="font-size:14px;margin:0;color:var(--texto-2)">${esc(c.notas)}</p>` : ''}
+    <div class="fila">${c.email ? `<button class="btn link" data-a="copiar" data-v="${esc(c.email)}">Copiar correo</button>` : '<span></span>'}${!SOLO_LECTURA && (esGestor() || c.creadoPor === ME || true) ? `<button class="btn link" data-a="editar-contacto" data-id="${esc(c.id)}">Editar</button>` : ''}</div>
+  </article>`).join('')}</div>`;
+}
+/* ---------- importar contactos desde Excel ---------- */
+const XLSX_URL = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+function cargarXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = XLSX_URL; sc.onload = ok; sc.onerror = () => mal(new Error('No se pudo cargar el lector de Excel. Revisa tu conexión a internet.')); document.head.appendChild(sc); });
+}
+const COLS_CONTACTO = [
+  ['nombre', 'Nombre', ['nombre', 'nombre completo', 'contacto', 'persona', 'name', 'full name', 'nombre y apellido']],
+  ['nombres', '', ['nombres', 'primer nombre', 'first name']],
+  ['apellidos', '', ['apellido', 'apellidos', 'last name', 'surname']],
+  ['cargo', 'Cargo', ['cargo', 'puesto', 'posicion', 'position', 'title', 'job title', 'funcion', 'rol']],
+  ['institucion', 'Institución', ['institucion', 'organizacion', 'entidad', 'empresa', 'organismo', 'servicio', 'agencia', 'institution', 'organization', 'organisation', 'company']],
+  ['pais', 'País', ['pais', 'country']],
+  ['email', 'Correo', ['correo', 'email', 'e mail', 'mail', 'correo electronico', 'email address']],
+  ['tel', 'Teléfono', ['telefono', 'fono', 'celular', 'movil', 'phone', 'telefono movil', 'mobile', 'whatsapp']],
+  ['proyectos', 'Proyectos', ['proyecto', 'proyectos', 'project', 'projects']],
+  ['notas', 'Notas', ['notas', 'nota', 'observaciones', 'observacion', 'comentarios', 'notes', 'comments']]
+];
+const normCab = t => normaliza(t).replace(/[^a-z0-9]+/g, ' ').trim();
+function plantillaContactos() {
+  const cab = COLS_CONTACTO.filter(c => c[1]).map(c => c[1]);
+  const ws = XLSX.utils.aoa_to_sheet([cab, ['Andrea Villalobos', 'Oficial de programa', 'FAO Chile', 'Chile', 'andrea@ejemplo.org', '+56 2 0000 0000', lista('proyectos')[0]?.nombre || '', 'Punto focal talleres (fila de ejemplo: bórrala)']]);
+  ws['!cols'] = cab.map((c, i) => ({wch: [24, 24, 26, 10, 28, 16, 28, 36][i]}));
+  const inst = XLSX.utils.aoa_to_sheet([['Cómo llenar la plantilla'], [''], ['• Una persona por fila. Solo el Nombre es obligatorio.'], ['• Si el correo ya existe en el directorio, se puede actualizar ese contacto en vez de duplicarlo.'],
+    ['• En Proyectos, escribe el nombre o código del proyecto; si son varios, sepáralos con coma.'], ['• Puedes usar tu propio Excel: la plataforma reconoce columnas como «Correo electrónico», «Organización», «Celular», «Apellidos».']]);
+  inst['!cols'] = [{wch: 110}];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Contactos'); XLSX.utils.book_append_sheet(wb, inst, 'Instrucciones');
+  XLSX.writeFile(wb, 'plantilla-contactos-fcmi.xlsx');
+}
+let IMPORTACION = null;
+function fImportar() {
+  IMPORTACION = null;
+  abrirModal('Importar contactos desde Excel', `
+    <p style="margin-top:0">Sube un archivo <b>.xlsx</b>, <b>.xls</b> o <b>.csv</b> con una persona por fila. Puedes usar <a href="#" data-a="plantilla-contactos">la plantilla</a> o tu propio Excel: las columnas se reconocen por su nombre (Nombre, Cargo, Institución, Correo, Teléfono, País, Proyectos, Notas).</p>
+    <label class="campo full"><span>Archivo</span><input type="file" id="archivo-contactos" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="height:auto;padding:10px"></label>
+    <div id="vista-importacion"></div>`);
+}
+async function leerContactos(archivo) {
+  await cargarXLSX();
+  const wb = XLSX.read(await archivo.arrayBuffer(), {type: 'array'});
+  const hoja = wb.Sheets[wb.SheetNames.find(n => normCab(n) !== 'instrucciones') || wb.SheetNames[0]];
+  const filas = XLSX.utils.sheet_to_json(hoja, {header: 1, defval: '', raw: false, blankrows: false});
+  // Buscar la fila de encabezados (la primera con una columna de nombre) entre las 10 primeras
+  let iCab = -1, mapa = {};
+  for (let i = 0; i < Math.min(10, filas.length) && iCab < 0; i++) {
+    const m = {};
+    filas[i].forEach((c, j) => { const n = normCab(c); const col = COLS_CONTACTO.find(([, , sin]) => sin.includes(n)); if (col && !(col[0] in m)) m[col[0]] = j; });
+    if ('nombre' in m || ('nombres' in m && 'apellidos' in m) || 'nombres' in m) { iCab = i; mapa = m; }
+  }
+  if (iCab < 0) throw new Error('No encontré una columna «Nombre» en las primeras filas. Usa la plantilla o agrega ese encabezado.');
+  const porNombreProy = new Map(visibles().flatMap(p => [[normaliza(p.nombre), p.id], ...(p.codigo ? [[normaliza(p.codigo), p.id]] : [])]));
+  const existentes = new Map(lista('contactos').filter(c => c.email).map(c => [c.email.toLowerCase(), c]));
+  const vistos = new Set(), out = [], proySinMatch = new Set();
+  let sinNombre = 0, repetidos = 0;
+  for (const f of filas.slice(iCab + 1)) {
+    const v = k => k in mapa ? String(f[mapa[k]] ?? '').trim() : '';
+    const nombre = v('nombre') || [v('nombres'), v('apellidos')].filter(Boolean).join(' ');
+    if (!nombre) { if (f.some(x => String(x).trim())) sinNombre++; continue; }
+    const email = v('email').toLowerCase().replace(/^mailto:/, '');
+    if (email && vistos.has(email)) { repetidos++; continue; }
+    if (email) vistos.add(email);
+    const proyectos = v('proyectos').split(/[,;\n]/).map(x => x.trim()).filter(Boolean).map(x => { const id = porNombreProy.get(normaliza(x)); if (!id) proySinMatch.add(x); return id; }).filter(Boolean);
+    out.push({nombre, cargo: v('cargo'), institucion: v('institucion'), pais: v('pais') || 'Chile', email, tel: v('tel'), proyectos: [...new Set(proyectos)], notas: v('notas'), existente: email ? existentes.get(email) : null});
+  }
+  if (out.length > 2000) throw new Error('El archivo tiene más de 2.000 contactos. Divídelo en partes.');
+  return {contactos: out, sinNombre, repetidos, proySinMatch: [...proySinMatch], columnas: Object.keys(mapa), nombreArchivo: archivo.name};
+}
+function vistaImportacion() {
+  const I = IMPORTACION, nuevos = I.contactos.filter(c => !c.existente).length, exist = I.contactos.length - nuevos;
+  const nomCol = Object.fromEntries(COLS_CONTACTO.map(([k, t]) => [k, t || (k === 'nombres' ? 'Nombres' : 'Apellidos')]));
+  return `<div class="msg ${I.contactos.length ? 'ok' : 'error'}"><b>${esc(I.nombreArchivo)}</b>: ${I.contactos.length} contacto${I.contactos.length === 1 ? '' : 's'} para importar (${nuevos} nuevo${nuevos === 1 ? '' : 's'}${exist ? `, ${exist} ya en el directorio` : ''}).
+      ${I.sinNombre ? `<br>${I.sinNombre} fila${I.sinNombre === 1 ? '' : 's'} sin nombre se omite${I.sinNombre === 1 ? '' : 'n'}.` : ''}${I.repetidos ? `<br>${I.repetidos} correo${I.repetidos === 1 ? '' : 's'} repetido${I.repetidos === 1 ? '' : 's'} dentro del archivo: se usa la primera fila.` : ''}
+      ${I.proySinMatch.length ? `<br>Proyectos no encontrados (se ignoran): ${esc(I.proySinMatch.slice(0, 6).join(', '))}${I.proySinMatch.length > 6 ? '…' : ''}.` : ''}
+      <br><small>Columnas reconocidas: ${esc(I.columnas.map(c => nomCol[c]).join(', '))}.</small></div>
+    ${I.contactos.length ? `<div class="scroll" style="max-height:280px;overflow:auto"><table class="tabla stack"><thead><tr><th>Nombre</th><th>Institución</th><th>Correo</th><th>Estado</th></tr></thead><tbody>
+      ${I.contactos.slice(0, 50).map(c => `<tr><td><b>${esc(c.nombre)}</b><div style="font-size:13px;color:var(--texto-3)">${esc(c.cargo)}</div></td><td>${esc(c.institucion || '—')}</td><td>${esc(c.email || '—')}</td><td>${c.existente ? '<span class="etq amarillo">Ya existe</span>' : '<span class="etq verde">Nuevo</span>'}</td></tr>`).join('')}
+    </tbody></table></div>${I.contactos.length > 50 ? `<p style="font-size:13px;color:var(--texto-3)">Se muestran los primeros 50.</p>` : ''}
+    ${exist ? `<label style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" id="actualizar-existentes" style="width:20px;height:20px">${exist === 1 ? 'Actualizar el contacto que ya existe' : `Actualizar los ${exist} contactos que ya existen`} con los datos del archivo (si no, se ${exist === 1 ? 'deja como está' : 'dejan como están'})</label>` : ''}
+    <div class="botones"><button class="btn" data-a="confirmar-importacion">Importar contactos</button></div>` : ''}`;
+}
+async function confirmarImportacion(btn) {
+  const I = IMPORTACION; if (!I) return;
+  const actualizar = document.getElementById('actualizar-existentes')?.checked;
+  btn.disabled = true; btn.textContent = 'Importando…';
+  const nuevos = I.contactos.filter(c => !c.existente), upd = actualizar ? I.contactos.filter(c => c.existente) : [];
+  const datos = c => ({nombre: c.nombre, cargo: c.cargo, institucion: c.institucion, pais: c.pais, email: c.email, tel: c.tel, proyectos: c.proyectos, notas: c.notas});
+  let hechos = 0, errores = 0;
+  try {
+    for (let i = 0; i < nuevos.length; i += 200) {
+      const lote = nuevos.slice(i, i + 200).map(c => ({col: 'contactos', id: nuevoId(), proyecto: '', datos: datos(c)}));
+      const {error} = await sb.from('docs').insert(lote); if (error) throw error; hechos += lote.length;
+      btn.textContent = `Importando… ${hechos} de ${nuevos.length + upd.length}`;
+    }
+    for (const c of upd) {
+      const e = c.existente, d = {...limpiar(e), ...Object.fromEntries(Object.entries(datos(c)).filter(([k, v]) => Array.isArray(v) ? v.length : v)), proyectos: [...new Set([...(e.proyectos || []), ...c.proyectos])]};
+      const {error} = await sb.from('docs').update({datos: d}).eq('col', 'contactos').eq('id', e.id); if (error) errores++; else hechos++;
+    }
+  } catch (e) { toast(textoError(e), true); errores++; }
+  await recargar(); cerrarModal();
+  toast(`${hechos} contacto${hechos === 1 ? '' : 's'} importado${hechos === 1 ? '' : 's'}${upd.length ? ' o actualizado' + (hechos === 1 ? '' : 's') : ''}.${errores ? ' Algunos no se pudieron guardar.' : ''}`, !!errores && !hechos);
+}
+
+function vDirectorio() {
+  const inst = [...new Set(lista('contactos').map(c => c.institucion).filter(Boolean))].sort();
+  return `<div class="cabecera"><div><p class="migas"><a href="#inicio">Inicio</a> / Directorio</p><h1>Directorio de contactos</h1></div>
+    <div class="acciones"><button class="btn sec" data-a="importar-contactos">Importar desde Excel</button><button class="btn" data-a="nuevo-contacto">Nuevo contacto</button></div></div>
+  <div class="filtros"><input id="dir-q" type="search" placeholder="Buscar por nombre, cargo, institución o correo" value="${esc(dirTexto)}" aria-label="Buscar contactos">
+    <select data-c="dir-inst" aria-label="Institución"><option value="">Todas las instituciones</option>${inst.map(i => `<option ${dirInst === i ? 'selected' : ''} value="${esc(i)}">${esc(i)}</option>`).join('')}</select>
+    <select data-c="dir-proy" aria-label="Proyecto"><option value="">Todos los proyectos</option>${visibles().map(p => `<option ${dirProy === p.id ? 'selected' : ''} value="${esc(p.id)}">${esc(p.nombre)}</option>`).join('')}</select></div>
+  <div id="dir-res">${dirResultados()}</div>`;
+}
+function vEquipo() {
+  const ms = lista('miembros').sort((a, b) => (a.activo === false) - (b.activo === false) || a.nombre.localeCompare(b.nombre));
+  const act = ms.filter(m => m.activo !== false);
+  const cfg = S.config.general || {};
+  const cuenta = k => act.filter(m => estadoHoy(m) === k).length;
+  const acceso = m => m.activo === false ? '<span class="etq gris">Desactivada</span>' : m.pendiente ? '<span class="etq amarillo">Aún no crea su contraseña</span>' : '<span class="etq verde">Activa</span>';
+  return `<div class="cabecera"><div><p class="migas"><a href="#inicio">Inicio</a> / Equipo</p><h1>Equipo del departamento</h1></div>
+    <div class="acciones">${esAdmin() ? '<button class="btn" data-a="nueva-persona">Agregar persona</button>' : ''}</div></div>
+  <div class="kpis"><div class="kpi"><div class="et">Personas</div><div class="valor">${act.length}</div><div class="sub">${act.filter(m => m.rol === 'consultor').length} consultores externos</div></div>
+    <div class="kpi"><div class="et">En el ministerio hoy</div><div class="valor">${cuenta('ministerio')}</div></div>
+    <div class="kpi"><div class="et">Online hoy</div><div class="valor">${cuenta('online')}</div></div>
+    <div class="kpi"><div class="et">De vacaciones</div><div class="valor">${cuenta('vacaciones')}</div></div>
+    <div class="kpi"><div class="et">No trabajan hoy</div><div class="valor">${cuenta('libre')}</div></div></div>
+  <p style="font-size:13px;color:var(--texto-3);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center">Semana: ${[['ministerio', 'en el ministerio'], ['online', 'online'], ['libre', 'no trabaja']].map(([k, t]) => `<span style="display:inline-flex;gap:6px;align-items:center"><i style="width:14px;height:14px;border-radius:4px;background:${COLOR_DIA[k][0]}"></i>${t}</span>`).join('')}</p>
+  <div class="scroll"><table class="tabla stack"><thead><tr><th>Persona</th><th>Perfil</th><th>Institución</th><th>Hoy</th><th>Semana</th><th>Proyectos</th>${esAdmin() ? '<th>Acceso</th>' : ''}</tr></thead><tbody>
+  ${ms.map(m => `<tr><td><a href="#" data-a="ver-miembro" data-id="${esc(m.id)}"><b>${esc(m.nombre)}</b></a><div style="font-size:13px;color:var(--texto-3)">${esc(m.cargo || '')}</div></td>
+    <td>${esAdmin() && m.id !== ME ? `<select data-c="rol" data-id="${esc(m.id)}" aria-label="Perfil de ${esc(m.nombre)}" style="height:40px;font-size:15px">${Object.entries(ROLES).map(([k, t]) => `<option value="${k}" ${m.rol === k ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>` : `<span class="rol">${esc(ROLES[m.rol] || '')}</span>`}</td>
+    <td>${esc(m.institucion || '—')}</td>
+    <td>${etqEstado(m)}${enVacaciones(m) ? `<div style="font-size:13px;color:var(--texto-3)">hasta ${esc(fCorta(m.vacHasta))}</div>` : ''}</td>
+    <td>${semanaMini(m)}</td>
+    <td style="font-size:14px">${proyectosDe(m.id).map(p => `<a href="#proyecto-${esc(p.id)}">${esc(p.nombre)}</a>`).join('<br>') || '—'}</td>
+    ${esAdmin() ? `<td>${acceso(m)}<div>${m.id !== ME ? `<button class="btn link" data-a="editar-persona" data-id="${esc(m.id)}">Editar</button>${m.pendiente ? `<button class="btn link" data-a="enlace-persona" data-id="${esc(m.id)}">Reenviar invitación</button>` : ''}<button class="btn link" data-a="activo-persona" data-id="${esc(m.id)}">${m.activo === false ? 'Reactivar' : 'Desactivar'}</button>` : `<button class="btn link" data-a="editar-persona" data-id="${esc(m.id)}">Editar</button>`}</div></td>` : ''}</tr>`).join('')}</tbody></table></div>
+  ${esAdmin() ? `<section class="tarjeta" style="margin-top:24px"><div class="sec-tit"><h2>Administración</h2><button class="btn sec peq" data-a="respaldo">Descargar respaldo</button></div>
+    <p>Solo puede haber un/a administrador/a y una jefatura. Consultor/a es para personas externas al ministerio; funcionario/a, para personal interno. Desactivar a alguien le corta el acceso sin borrar lo que registró. Si alguien olvida su contraseña, puede recuperarla sola con «Olvidé mi contraseña».</p>
+    <div class="sec-tit" style="margin-top:12px"><h3 style="margin:0">Enlaces útiles adicionales</h3><button class="btn sec peq" data-a="nuevo-enlace">Agregar enlace</button></div>
+    <ul class="lista">${(cfg.enlaces || []).map(e => `<li><div class="cuerpo">${esc(e.nombre)}<div class="sub">${esc(e.url)}</div></div><button class="btn link" data-a="quitar-enlace" data-id="${esc(e.id)}">Quitar</button></li>`).join('') || '<li>Solo los enlaces fijos (Intranet, SNAICC, Cero Papel).</li>'}</ul></section>` : ''}`;
+}
+function vPerfil() {
+  const m = yo(); const ps = proyectosDe(ME); const est = estadoHoy(m);
+  return `<div class="cabecera"><div><p class="migas"><a href="#inicio">Inicio</a> / Mi perfil</p><h1>Mi perfil</h1></div><div class="acciones">${SOLO_LECTURA ? '' : '<button class="btn sec" data-a="editar-perfil">Editar datos</button>'}</div></div>
+  <div class="rejilla"><div class="col">
+    <section class="tarjeta"><div class="persona" style="margin-bottom:16px">${avatar(m.nombre, ME)}<div><h2 style="color:var(--azul-oscuro)">${esc(m.nombre)}</h2><span class="rol">${esc(ROLES[m.rol] || '')}</span></div></div>
+      <dl class="ficha"><dt>Cargo</dt><dd>${esc(m.cargo || '—')}</dd><dt>Institución</dt><dd>${esc(m.institucion || '—')}</dd><dt>Correo</dt><dd>${esc(m.email || '—')}</dd><dt>Teléfono</dt><dd>${esc(m.tel || '—')}</dd><dt>Sistema que uso</dt><dd>${esc(m.sistema || '—')}</dd><dt>Resumen por correo</dt><dd>${m.correos === false ? 'Desactivado' : 'Activado (tareas y actividades asignadas)'}</dd></dl></section>
+    <section class="tarjeta"><h2 style="margin-bottom:8px">Proyectos asociados</h2>${ps.length ? `<ul class="lista">${ps.map(p => `<li><div class="cuerpo"><a href="#proyecto-${esc(p.id)}"><b>${esc(p.nombre)}</b></a><div class="sub">${esc(p.codigo || '')} · ${esc(p.estado)}</div></div><span class="etq azul">${esc(rolProyecto(p, ME))}</span></li>`).join('')}</ul>` : vacio('Aún no tienes proyectos asociados.')}</section>
+  </div><aside class="col">
+    <section class="tarjeta"><div class="sec-tit"><h3 style="margin:0">Mi horario semanal</h3><button class="btn link" data-a="horario">Editar</button></div>
+      ${tieneHorario(m) ? `<ul class="lista">${DIAS_HAB.map(([k, n]) => `<li style="padding:6px 0;align-items:center"><span class="cuerpo">${n}</span><span class="etq ${({ministerio: 'verde', online: 'azul', libre: 'gris'})[m.horario[k]]}">${esc((OPC_DIA.find(o => o[0] === m.horario[k]) || ['', ''])[1])}</span></li>`).join('')}</ul>` : '<p class="msg error">Aún no indicas tu horario.</p>'}
+      <p style="font-size:13px;color:var(--texto-3);margin-top:8px">Hoy: ${etqEstado(m)}. Si un día es distinto, cámbialo «solo por hoy» desde Inicio.</p></section>
+    <section class="tarjeta"><h3>Vacaciones</h3>${m.vacDesde && (m.vacHasta || m.vacDesde) >= hoy() ? `<p>${enVacaciones(m) ? '<span class="etq amarillo">De vacaciones</span> ' : ''}Del ${esc(fCorta(m.vacDesde))} al ${esc(fCorta(m.vacHasta))}${m.vacReemplazo ? `<br><small>Reemplazo: ${esc(nombre(m.vacReemplazo))}</small>` : ''}</p>` : '<p style="color:var(--texto-3)">No tienes vacaciones registradas.</p>'}
+      <button class="btn sec" style="width:100%" data-a="vacaciones" ${SOLO_LECTURA ? 'disabled' : ''}>${m.vacDesde ? 'Modificar vacaciones' : 'Registrar vacaciones'}</button></section>
+  </aside></div>`;
+}
+
+/* ======================= render ======================= */
+let pend = false;
+function programar() { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; render(); }); }
+function pintarCabecera() {
+  const enApp = PANTALLA === 'app' && !!yo();
+  document.querySelector('.container-nav').style.display = enApp ? '' : 'none';
+  const h = location.hash.slice(1) || 'inicio', v = h.startsWith('proyecto-') ? 'proyectos' : h;
+  const pendientes = enApp ? lista('tareas').filter(t => t.asignado === ME && !t.hecha).length : 0;
+  document.querySelectorAll('#nav a').forEach(a => { a.classList.toggle('activo', a.dataset.v === v); if (a.dataset.v === 'inicio') a.innerHTML = 'Inicio' + (pendientes ? `<span class="insignia" aria-label="${pendientes} tareas pendientes">${pendientes}</span>` : ''); });
+  const m = enApp ? yo() : null, sinLeer = NOTIFS.filter(n => !n.leida).length;
+  $('#usuario').innerHTML = m ? `<button class="campana" data-a="notifs" title="Notificaciones" aria-label="Notificaciones${sinLeer ? ', ' + sinLeer + ' sin leer' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${sinLeer ? `<span class="insignia">${sinLeer}</span>` : ''}</button><span class="usuario-chip"><b>${esc(m.nombre)}</b></span><span class="rol">${esc((ROLES[m.rol] || '').split(' ')[0])}</span><button class="btn peq" data-a="salir">Salir</button>` : '';
+  $('#demo').innerHTML = AVISO_RED ? `<div class="demo"><div class="contenedor">${esc(AVISO_RED)}</div></div>` : '';
+}
+function verNotifs() {
+  abrirModal('Notificaciones', NOTIFS.length ? NOTIFS.map(n => `<button class="notif ${n.leida ? '' : 'nueva'}" data-a="abrir-notif" data-id="${esc(n.id)}"><b>${esc(n.titulo)}</b><br>${n.cuerpo ? `<span>${esc(n.cuerpo.length > 160 ? n.cuerpo.slice(0, 160) + '…' : n.cuerpo)}</span><br>` : ''}<small>${esc(hace(n.creado))}</small></button>`).join('') : vacio('No tienes notificaciones.'),
+    {pie: NOTIFS.some(n => !n.leida) ? '<button class="btn sec izq" data-a="leer-todas">Marcar todas como leídas</button>' : ''});
+}
+const formAcceso = (titulo, intro, campos, boton, id, pie) => `<div style="max-width:460px;margin:24px auto 40px"><h1>${titulo}</h1>${intro}
+  <form id="${id}" class="tarjeta" novalidate style="display:grid;gap:14px">${campos}<button class="btn" type="submit">${boton}</button></form>${pie || ''}</div>`;
+const pieAcceso = (...ops) => `<p style="display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;margin-top:12px">${ops.map(([p, t]) => `<a href="#" data-a="pantalla" data-v="${p}">${t}</a>`).join('')}</p>`;
+function vAcceso() {
+  const msg = MENSAJE_ACCESO ? `<p class="msg ${MENSAJE_ACCESO.startsWith('!') ? 'error' : 'ok'}">${esc(MENSAJE_ACCESO.replace(/^!/, ''))}</p>` : '';
+  if (!CONFIGURADA) return `<div style="max-width:620px;margin:24px auto 40px"><h1>Falta configurar la plataforma</h1><p class="msg error">Abre el archivo <b>config.js</b> y pega la dirección y la clave pública de tu proyecto Supabase (Project Settings → API). La guía de publicación explica cada paso.</p></div>`;
+  if (PANTALLA === 'sin-perfil') return `<div style="max-width:520px;margin:24px auto 40px"><h1>Tu cuenta no está habilitada</h1><p class="msg error">Entraste con un correo que no está activo en la plataforma. Pide al administrador/a que te agregue o reactive.</p><button class="btn sec" data-a="salir">Salir</button></div>`;
+  if (PANTALLA === 'crear' || PANTALLA === 'setup') return formAcceso(PANTALLA === 'setup' ? 'Configurar la plataforma' : 'Crear mi contraseña',
+    PANTALLA === 'setup' ? '<p>Es la primera vez que se abre. Crea la cuenta de administrador/a; después agregarás al resto del equipo.</p>' : '<p>Usa el correo con que el administrador/a te agregó (MMA, FAO, Google u otro).</p>',
+    msg + (PANTALLA === 'setup' ? campo('Nombre completo', inp('nombre', '', 'text', 'required autocomplete="name"')) : '') + campo('Correo', inp('email', '', 'email', 'required autocomplete="username"')) +
+    campo('Contraseña', inp('password', '', 'password', 'required minlength="8" autocomplete="new-password"'), false, 'Al menos 8 caracteres.') + campo('Repetir contraseña', inp('password2', '', 'password', 'required autocomplete="new-password"')),
+    'Crear contraseña', 'f-crear', PANTALLA === 'setup' ? '' : pieAcceso(['login', 'Ya tengo contraseña']));
+  if (PANTALLA === 'olvido') return formAcceso('Recuperar contraseña', '<p>Te enviaremos un correo con un enlace para crear una contraseña nueva.</p>',
+    msg + campo('Correo', inp('email', '', 'email', 'required autocomplete="username"')), 'Enviar enlace', 'f-olvido', pieAcceso(['login', 'Volver a entrar']));
+  if (PANTALLA === 'nueva-clave') return formAcceso('Nueva contraseña', '<p>Escribe tu nueva contraseña.</p>',
+    msg + campo('Nueva contraseña', inp('password', '', 'password', 'required minlength="8" autocomplete="new-password"'), false, 'Al menos 8 caracteres.') + campo('Repetir contraseña', inp('password2', '', 'password', 'required autocomplete="new-password"')), 'Guardar y entrar', 'f-nueva');
+  return formAcceso('Iniciar sesión', '<p>Entra con tu correo y tu contraseña.</p>',
+    msg + campo('Correo', inp('email', '', 'email', 'required autocomplete="username"')) + campo('Contraseña', inp('password', '', 'password', 'required autocomplete="current-password"')), 'Entrar', 'f-login',
+    pieAcceso(['crear', 'Primera vez: crear mi contraseña'], ['olvido', 'Olvidé mi contraseña']));
+}
+function render() {
+  pintarCabecera();
+  const main = $('#main');
+  if (PANTALLA === 'cargando') { main.innerHTML = '<p style="padding:40px 0">Cargando la plataforma…</p>'; return; }
+  if (PANTALLA !== 'app' || !yo()) {
+    if (PANTALLA === 'app') PANTALLA = SIN_PERFIL ? 'sin-perfil' : 'login';
+    const clave = PANTALLA + '|' + MENSAJE_ACCESO;
+    if (main.dataset.p !== clave) { main.innerHTML = vAcceso(); main.dataset.p = clave; setTimeout(() => main.querySelector('input')?.focus(), 30); }
+    return;
+  }
+  main.dataset.p = 'app';
+  const h = location.hash.slice(1) || 'inicio';
+  const act = document.activeElement, idAct = act && main.contains(act) ? act.id : '', selIni = act?.selectionStart;
+  let html;
+  if (h.startsWith('proyecto-')) html = vProyecto(h.slice(9));
+  else html = ({inicio: vInicio, proyectos: vProyectos, calendario: vCalendario, directorio: vDirectorio, equipo: vEquipo, perfil: vPerfil}[h] || vInicio)();
+  main.innerHTML = html;
+  if (idAct) { const el = document.getElementById(idAct); if (el) { el.focus(); try { el.setSelectionRange(selIni, selIni); } catch {} } }
+}
+let ultimoHash = location.hash;
+window.addEventListener('hashchange', () => {
+  const h = location.hash;
+  if (h.startsWith('#proyecto-') && h !== ultimoHash) tabProy = 'resumen';
+  ultimoHash = h; if (alEnviar === null || PANTALLA === 'app') cerrarModal(); render(); try { window.scrollTo({top: 0}); } catch {}
+});
+
+/* ======================= eventos de la interfaz ======================= */
+const proyActual = () => { const h = location.hash.slice(1); return h.startsWith('proyecto-') ? h.slice(9) : ''; };
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, id = b.dataset.id, v = b.dataset.v, pid = proyActual();
+  if (a === 'cerrar-velo') { if (ev.target === b) cerrarModal(); return; }
+  if (b.tagName === 'A' && a !== 'cerrar') ev.preventDefault();
+  if (a !== 'mencionar') document.querySelectorAll('.mencion-lista').forEach(x => { x.hidden = true; });
+  if (a === 'ver-evento' || a === 'ver-miembro') ev.stopPropagation();
+  switch (a) {
+    case 'cerrar': cerrarModal(); break;
+    case 'm-eliminar': if (b.dataset.armado) { b.disabled = true; await alEliminar?.(); } else { b.dataset.armado = '1'; b.textContent = 'Confirmar eliminación'; } break;
+    case 'editar-perfil': fPerfil(); break;
+    case 'salir': try { await sb.auth.signOut(); } catch {} salirLocal(); break;
+    case 'pantalla': PANTALLA = v; MENSAJE_ACCESO = ''; render(); break;
+    case 'notifs': verNotifs(); break;
+    case 'abrir-notif': { const n = NOTIFS.find(x => String(x.id) === id); if (n && !n.leida) { n.leida = true; sb.from('notificaciones').update({leida: true}).eq('id', n.id).then(() => {}); } cerrarModal(); if (n?.enlace?.startsWith('#') && n.enlace !== '#crear') location.hash = n.enlace.slice(1); render(); break; }
+    case 'leer-todas': { const ids = NOTIFS.filter(n => !n.leida).map(n => n.id); NOTIFS.forEach(n => n.leida = true); if (ids.length) await sb.from('notificaciones').update({leida: true}).in('id', ids); cerrarModal(); render(); break; }
+    case 'nuevo-aviso': fAviso(v); break;
+    case 'editar-aviso': fAviso(S.avisos[id]?.proyecto, {id, ...S.avisos[id]}); break;
+    case 'todos-avisos': verTodosAvisos[v] = true; render(); break;
+    case 'hilo': abrirHilo(v, id); break;
+    case 'borrar-coment': if (!b.dataset.armado) { b.dataset.armado = '1'; b.textContent = '¿confirmar?'; break; } if (await borrar('comentarios', id)) refrescarHilo(); break;
+    case 'mencionar': insertarMencion(id); break;
+    case 'ics': icsEvento(id); break;
+    case 'ics-semanal': icsSemanal(); break;
+    case 'respaldo': descargarArchivo(`respaldo-fcmi-${hoy()}.json`, JSON.stringify({generado: new Date().toISOString(), ...Object.fromEntries(COLS.map(c => [c, S[c]]))}, null, 2), 'application/json'); break;
+    case 'abrir-archivo': {
+      const a = S.archivos[id]; if (!a?.ruta) break;
+      const ventana = window.open('', '_blank');
+      const {data, error} = await sb.storage.from('archivos').createSignedUrl(a.ruta, 300, v === 'descargar' ? {download: a.nombre} : undefined);
+      if (error || !data?.signedUrl) { ventana?.close(); toast(textoError(error || 'No se pudo abrir el archivo.'), true); break; }
+      if (ventana) ventana.location = data.signedUrl; else location.href = data.signedUrl;
+      break;
+    }
+    case 'nueva-persona': fPersona(); break;
+    case 'editar-persona': fPersona({id, ...S.miembros[id]}); break;
+    case 'enlace-persona': { const {error} = await sb.rpc('reenviar_invitacion', {mid: id}); if (error) toast(textoError(error), true); else mostrarEnlace(S.miembros[id].nombre); break; }
+    case 'activo-persona': { const m = S.miembros[id]; if (m.activo !== false && !b.dataset.armado) { b.dataset.armado = '1'; b.textContent = '¿Confirmar?'; break; } if (await guardar('miembros', id, {activo: m.activo === false})) toast(m.activo === false ? 'Acceso reactivado.' : 'Acceso desactivado.'); break; }
+    case 'vacaciones': fVacaciones(); break;
+    case 'modalidad': { const m = yo(), igualHorario = segunHorario(m) === v; if (estadoHoy(m) === v && !(m.modalidadFecha === hoy())) break; await guardar('miembros', ME, igualHorario ? {modalidad: '', modalidadFecha: ''} : {modalidad: v, modalidadFecha: hoy()}); toast(igualHorario ? 'Hoy vuelve a regir tu horario semanal.' : 'Cambiado solo por hoy. Mañana vuelve a regir tu horario.'); break; }
+    case 'horario': fHorario(false); break;
+    case 'nuevo-proyecto': fProyecto(null); break;
+    case 'nuevo-sub': fProyecto(null, pid); break;
+    case 'editar-proyecto': fProyecto({id: pid, ...S.proyectos[pid]}); break;
+    case 'proy-filtro': proyFiltro = v; render(); break;
+    case 'tab': tabProy = v; render(); break;
+    case 'nueva-act': fActividad(pid); break;
+    case 'editar-act': fActividad(pid, {id, ...S.actividades[id]}); break;
+    case 'mover-act': await guardar('actividades', id, {...S.actividades[id], estado: v}); break;
+    case 'nueva-tarea': fTarea(pid, null, v); break;
+    case 'editar-tarea': { const t = S.tareas[id]; fTarea(t.proyecto, {id, ...t}); break; }
+    case 'tareas-filtro': tareasFiltro = v; render(); break;
+    case 'nueva-partida': fPartida(pid); break;
+    case 'editar-partida': fPartida(pid, {id, ...S.partidas[id]}); break;
+    case 'nueva-carpeta': fCarpeta(pid); break;
+    case 'subir-archivo': fArchivo(pid); break;
+    case 'borrar-archivo': if (!b.dataset.armado) { b.dataset.armado = '1'; b.textContent = '¿Confirmar?'; break; } if (await borrar('archivos', id)) toast('Archivo eliminado.'); break;
+    case 'editar-carpeta': fCarpeta(pid, {id, ...S.carpetas[id]}); break;
+    case 'nuevo-evento': fEvento(null, null, v || ''); break;
+    case 'ver-evento': verEvento(id); break;
+    case 'editar-evento': fEvento({id, ...S.eventos[id]}); break;
+    case 'dia': fEvento(null, v, S.proyectos[calFiltro] ? calFiltro : ''); break;
+    case 'mes': if (v === '0') { const d = new Date(); calMes = {y: d.getFullYear(), m: d.getMonth()}; } else { const d = new Date(calMes.y, calMes.m + (+v), 1); calMes = {y: d.getFullYear(), m: d.getMonth()}; } render(); break;
+    case 'ir-dia': { const d = aFecha(v); calMes = {y: d.getFullYear(), m: d.getMonth()}; location.hash = 'calendario'; break; }
+    case 'ver-miembro': verMiembro(id); break;
+    case 'nuevo-contacto': fContacto(); break;
+    case 'importar-contactos': fImportar(); break;
+    case 'plantilla-contactos': try { await cargarXLSX(); plantillaContactos(); } catch (e) { toast(e.message, true); } break;
+    case 'confirmar-importacion': await confirmarImportacion(b); break;
+    case 'editar-contacto': fContacto({id, ...S.contactos[id]}); break;
+    case 'copiar': try { await navigator.clipboard.writeText(v); toast('Correo copiado: ' + v); } catch { toast(v); } break;
+    case 'nuevo-enlace': fEnlace(); break;
+    case 'ver-semanal': ev.stopPropagation(); verSemanal(); break;
+    case 'editar-semanal': fSemanal(); break;
+    case 'quitar-enlace': { const cfg = S.config.general || {}; await guardar('config', 'general', {...cfg, enlaces: (cfg.enlaces || []).filter(e => e.id !== id)}); break; }
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#capa').innerHTML && PANTALLA === 'app' && !mencionCtx) cerrarModal();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.dia[data-a]')) { e.preventDefault(); e.target.click(); }
+});
+document.addEventListener('submit', async e => {
+  const f = e.target; e.preventDefault();
+  if (f.id === 'fmodal') return alEnviar?.(new FormData(f));
+  const d = Object.fromEntries(new FormData(f)), btn = f.querySelector('[type=submit]');
+  if (f.id === 'f-coment') {
+    const o = S[HILO.tipo][HILO.id], texto = String(d.texto || '').trim(); if (!texto) return;
+    btn.disabled = true;
+    const ok = await guardar('comentarios', nuevoId(), {proyecto: o.proyecto, tipo: HILO.tipo, objeto: HILO.id, texto, menciones: mencionesDe(texto, o.proyecto)});
+    btn.disabled = false; if (ok) { f.reset(); refrescarHilo(); }
+    return;
+  }
+  btn.disabled = true; MENSAJE_ACCESO = '';
+  const email = String(d.email || '').trim().toLowerCase();
+  try {
+    if (f.id === 'f-login') {
+      const {error} = await sb.auth.signInWithPassword({email, password: d.password});
+      if (error) throw new Error(/confirm/i.test(error.message) ? 'Aún no confirmas tu correo: abre el enlace que te enviamos al crear tu contraseña.' : 'Correo o contraseña incorrectos.');
+    } else if (f.id === 'f-crear') {
+      if (String(d.password).length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres.');
+      if (d.password !== d.password2) throw new Error('Las contraseñas no coinciden.');
+      const {data, error} = await sb.auth.signUp({email, password: d.password, options: {emailRedirectTo: URL_APP(), data: {nombre: d.nombre || ''}}});
+      if (error) throw new Error(/Database error|unexpected_failure|saving new user/i.test(error.message) ? 'Este correo no está autorizado. Pide al administrador/a que te agregue a la plataforma con este correo.' : /already|registered/i.test(error.message) ? 'Ese correo ya tiene contraseña. Usa «Olvidé mi contraseña» si no la recuerdas.' : textoError(error));
+      if (!data.session) { MENSAJE_ACCESO = 'Te enviamos un correo para confirmar tu dirección. Ábrelo y luego entra con tu correo y contraseña. Si ya tenías contraseña, usa «Olvidé mi contraseña».'; PANTALLA = 'login'; btn.disabled = false; render(); return; }
+    } else if (f.id === 'f-olvido') {
+      const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: URL_APP()});
+      if (error) throw new Error(textoError(error));
+      MENSAJE_ACCESO = 'Si ese correo está registrado, te llegará un enlace para crear una contraseña nueva (revisa también spam).'; PANTALLA = 'login'; render(); return;
+    } else if (f.id === 'f-nueva') {
+      if (String(d.password).length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres.');
+      if (d.password !== d.password2) throw new Error('Las contraseñas no coinciden.');
+      const {error} = await sb.auth.updateUser({password: d.password}); if (error) throw new Error(textoError(error));
+      enRecuperacion = false; toast('Contraseña actualizada.'); await entrar(); return;
+    } else return;
+  } catch (err) { MENSAJE_ACCESO = '!' + err.message; btn.disabled = false; render(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'dir-q') { dirTexto = e.target.value; $('#dir-res').innerHTML = dirResultados(); }
+  if (e.target.matches('textarea[data-mencion]')) buscarMencion(e.target);
+});
+document.addEventListener('keydown', e => {
+  if (!mencionCtx || e.target !== mencionCtx.ta) return;
+  const botones = [...mencionCtx.ta.parentElement.querySelectorAll('.mencion-lista button')];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); mencionCtx.sel = (mencionCtx.sel + (e.key === 'ArrowDown' ? 1 : botones.length - 1)) % botones.length; botones.forEach((x, i) => x.classList.toggle('act', i === mencionCtx.sel)); }
+  else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); insertarMencion(botones[mencionCtx.sel].dataset.id); }
+  else if (e.key === 'Escape') { e.stopPropagation(); mencionCtx.ta.parentElement.querySelector('.mencion-lista').hidden = true; mencionCtx = null; }
+}, true);
+document.addEventListener('change', async e => {
+  if (e.target.id === 'archivo-contactos' && e.target.files[0]) {
+    const caja = document.getElementById('vista-importacion'); caja.innerHTML = '<p>Leyendo el archivo…</p>';
+    try { IMPORTACION = await leerContactos(e.target.files[0]); caja.innerHTML = vistaImportacion(); }
+    catch (err) { IMPORTACION = null; caja.innerHTML = `<p class="msg error">${esc(err.message || 'No se pudo leer el archivo.')}</p>`; }
+    return;
+  }
+  const t = e.target, c = t.dataset.c; if (!c) return;
+  if (c === 'tarea') { const x = S.tareas[t.dataset.id]; if (x) await guardar('tareas', t.dataset.id, {...x, hecha: t.checked, hechaEl: t.checked ? hoy() : ''}); }
+  else if (c === 'cal-filtro') { calFiltro = t.value; render(); }
+  else if (c === 'dir-inst') { dirInst = t.value; $('#dir-res').innerHTML = dirResultados(); }
+  else if (c === 'dir-proy') { dirProy = t.value; $('#dir-res').innerHTML = dirResultados(); }
+  else if (c === 'rol') {
+    const id = t.dataset.id, nuevo = t.value, m = S.miembros[id];
+    if (['admin', 'jefatura'].includes(nuevo) && lista('miembros').some(x => x.rol === nuevo && x.id !== id)) { toast(`Ya existe ${ROLES[nuevo].toLowerCase()}. Cambia primero ese perfil.`, true); render(); return; }
+    if (id === ME && nuevo !== 'admin') { toast('No puedes quitarte el perfil de administrador/a. Asigna primero otro perfil a quien lo reemplace.', true); render(); return; }
+    if (await guardar('miembros', id, {rol: nuevo})) toast(`${m.nombre}: ${ROLES[nuevo]}.`); else render();
+  }
+});
+
+/* ======================= arranque, sesión y tiempo real ======================= */
+let canal = null, tRecarga;
+function escuchar() {
+  if (canal || !sb) return;
+  const pedir = () => { clearTimeout(tRecarga); tRecarga = setTimeout(recargar, 400); };
+  canal = sb.channel('fcmi-cambios')
+    .on('postgres_changes', {event: '*', schema: 'public', table: 'docs'}, pedir)
+    .on('postgres_changes', {event: '*', schema: 'public', table: 'miembros'}, pedir)
+    .on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'notificaciones'}, pedir)
+    .subscribe();
+}
+function salirLocal() {
+  if (canal) { sb.removeChannel(canal); canal = null; }
+  ME = null; MI_UID = null; NOTIFS = []; COLS.forEach(c => S[c] = {}); cerrarModal();
+  PANTALLA = 'login'; MENSAJE_ACCESO = ''; history.replaceState(null, '', location.pathname); render();
+}
+async function entrar() {
+  const {data} = await sb.auth.getSession(); MI_UID = data.session?.user?.id || null;
+  if (!MI_UID) { PANTALLA = 'login'; render(); return; }
+  await recargar(); escuchar();
+  if (yo() && !tieneHorario(yo())) fHorario(true);
+  if (/access_token|type=/.test(location.hash)) history.replaceState(null, '', location.pathname + '#inicio');
+}
+(async () => {
+  if (!sb) { PANTALLA = 'login'; render(); return; }
+  const invitado = location.hash === '#crear';
+  sb.auth.onAuthStateChange((evento, sesion) => {
+    if (evento === 'PASSWORD_RECOVERY') { enRecuperacion = true; PANTALLA = 'nueva-clave'; MENSAJE_ACCESO = ''; render(); }
+    else if (evento === 'SIGNED_OUT') { if (PANTALLA === 'app') salirLocal(); }
+    else if (evento === 'SIGNED_IN' && sesion?.user?.id !== MI_UID && !enRecuperacion) setTimeout(entrar, 0);
+  });
+  const {data} = await sb.auth.getSession();
+  if (enRecuperacion) { PANTALLA = 'nueva-clave'; render(); return; }
+  if (data.session) { await entrar(); return; }
+  try { const {data: vacia} = await sb.rpc('plataforma_vacia'); PANTALLA = vacia ? 'setup' : (invitado ? 'crear' : 'login'); }
+  catch { PANTALLA = 'login'; }
+  render();
+})();
+setInterval(() => { if (PANTALLA === 'app' && document.visibilityState === 'visible') recargar(); }, 120000);
+}
+</script>
+</body>
+</html>
