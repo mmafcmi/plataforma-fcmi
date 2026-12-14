@@ -1,8 +1,5 @@
 // =============================================================================
 // Configuración de la Plataforma FCMI
-// Copia estos valores desde Supabase → Project Settings → API (o «Connect»).
-// La clave pública (publishable / anon) está hecha para ir en la página:
-// la seguridad la ponen las reglas de la base de datos.
 // =============================================================================
 window.FCMI_CONFIG = {
   
