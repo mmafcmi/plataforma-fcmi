@@ -10,5 +10,5 @@ window.FCMI_CONFIG = {
 
   // Dirección donde quedará publicada la plataforma en GitHub Pages,
  
-  urlPublica: 'https://github.com/mmafcmi/plataforma-fcmi'
+  urlPublica: 'https://mmafcmi.github.io/plataforma-fcmi/'
 };
